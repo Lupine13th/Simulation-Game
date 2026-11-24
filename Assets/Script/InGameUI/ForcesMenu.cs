@@ -56,7 +56,7 @@ public class ForcesMenu : TacticalMenu
         {
             if (forceUi.ForceData != null)
             {
-                forceUi.SetForceDataUI(forceUi.ForceData);  //情報更新
+                forceUi.UpdateUI();  //情報更新
             }
             else
             {

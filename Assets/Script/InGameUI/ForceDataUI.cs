@@ -17,8 +17,14 @@ public class ForceDataUI : MonoBehaviour
     [SerializeField] private Image m_CountryFlagImage;
     [SerializeField] private Image m_CommanderPortraitImage;
     [SerializeField] private GameObject Buttons;
+    [Header("兵数のゲージ")]
+    [SerializeField] private Image m_SoldiersGage;
+    [Header("士気のゲージ")]
+    [SerializeField] private Image m_MoraleGage;
 
     public Force ForceData { get; private set; }
+
+    private const float kMaxGageWidth = 275.0f;
 
     /// <summary>
     /// この軍団のステータス
@@ -28,12 +34,7 @@ public class ForceDataUI : MonoBehaviour
     {
         ForceData = force;
         ForceData.SetLinkedUI(this);
-        m_ForceNameText.SetText(force.ForcesName);
-        m_SoldiersText.SetText(force.Soldiers + "/" + force.MaxSoldiers);
-        m_MoraleText.SetText(force.Morale + "/" + force.MaxMorale);
-        m_AttackText.SetText(force.AttackPower.ToString());
-        m_DefenseText.SetText(force.DefensePower.ToString());
-        m_CountryFlagImage.sprite = force.OwnerCountry.CountryFlag;
+        UpdateUI();
         m_CommanderPortraitImage.sprite = force.Commander.Portrait;
 
         m_CommanderPortraitImage.SetAllDirty();
@@ -61,6 +62,22 @@ public class ForceDataUI : MonoBehaviour
 
         button.onHover.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(true));      //マウスポインタが上にある時に大軍団のワールドUIの矢印をオン
         button.onHoverExit.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(false)); //マウスポインタが外れた時に大軍団のワールドUIの矢印をオフ
+    }
+
+    /// <summary>
+    /// UI更新
+    /// </summary>
+    public void UpdateUI()
+    {
+        m_ForceNameText.SetText(ForceData.ForcesName);
+        m_SoldiersText.SetText(ForceData.Soldiers + "/" + ForceData.MaxSoldiers);
+        m_MoraleText.SetText(ForceData.Morale + "/" + ForceData.MaxMorale);
+        m_AttackText.SetText(ForceData.AttackPower.ToString());
+        m_DefenseText.SetText(ForceData.DefensePower.ToString());
+        m_CountryFlagImage.sprite = ForceData.OwnerCountry.CountryFlag;
+
+        m_SoldiersGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (ForceData.Soldiers / ForceData.MaxSoldiers) * kMaxGageWidth);
+        m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (ForceData.Morale / ForceData.MaxMorale) * kMaxGageWidth);
     }
 
     public void OpenEditButton()

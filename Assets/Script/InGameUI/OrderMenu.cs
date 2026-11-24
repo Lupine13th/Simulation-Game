@@ -25,6 +25,8 @@ public class OrderMenu : TacticalMenu
         List<State> borderList = BattleSystemManager.Instance.PlayerCountry.BorderStateList;
         List<State> guarrisonList = BattleSystemManager.Instance.PlayerCountry.GuarrisonStateList;
 
+        ClearButtonList();
+
         m_ButtonList.Add(Instantiate(m_BorderLabelPrehab, m_ContentParent));    //‘‹«ƒ‰ƒxƒ‹¶¬
 
         //====================‘‹«ƒ{ƒ^ƒ“¶¬===================

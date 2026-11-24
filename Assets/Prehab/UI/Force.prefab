@@ -934,7 +934,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1064,6 +1064,8 @@ MonoBehaviour:
   m_CountryFlagImage: {fileID: 8428425959666299020}
   m_CommanderPortraitImage: {fileID: 7387445970994338164}
   Buttons: {fileID: 5391445313216272925}
+  m_SoldiersGage: {fileID: 8773692368465787768}
+  m_MoraleGage: {fileID: 8232492892386255404}
 --- !u!114 &6060615620320634427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2295,7 +2297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
