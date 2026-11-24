@@ -18,6 +18,7 @@ public struct EnlistData
     public float MoveSpeed;
     public int FundCost;
     public int ResourceCost;
+    public string ForceInfo;
 }
 
 public enum EnlistMenuWarning
@@ -29,27 +30,49 @@ public enum EnlistMenuWarning
 
 public class EnlistMenu : TacticalMenu
 {
+    [Header("軍団名入力フィールド")]
     [SerializeField] private TMP_InputField m_ForcesNameInput;
+    [Header("兵科テキスト")]
     [SerializeField] private TextMeshProUGUI m_ForcesTypeText;
+    [Header("攻撃テキスト")]
+    [SerializeField] private TextMeshProUGUI m_AttackText;
+    [Header("防御テキスト")]
+    [SerializeField] private TextMeshProUGUI m_DefenceText;
+    [Header("占領テキスト")]
+    [SerializeField] private TextMeshProUGUI m_OccupyText;
+    [Header("速度テキスト")]
+    [SerializeField] private TextMeshProUGUI m_SpeedText;
+    [Header("兵科説明テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ForceInfoText;
+    [Header("最大兵数テキスト")]
     [SerializeField] private TextMeshProUGUI m_MaxSoldierValueText;
+    [Header("必要資金量テキスト")]
     [SerializeField] private TextMeshProUGUI m_NeedFundText;
+    [Header("必要資源量テキスト")]
     [SerializeField] private TextMeshProUGUI m_NeedResourceText;
+    [Header("警告テキスト")]
     [SerializeField] private TextMeshProUGUI m_WarningText;
+    [Header("警告ポップアップ")]
     [SerializeField] private GameObject m_WarningPopup;
+    [Header("兵数入力フィールド")]
     [SerializeField] private TMP_InputField m_SoldierValueInput;
+    [Header("兵数入力スライダー")]
     [SerializeField] private Slider m_SoldierSlider;
+    [Header("攻撃ゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_AttackGage;
+    [Header("防御ゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_DefenceGage;
+    [Header("占領ゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_OccupyGage;
+    [Header("速度ゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_SpeedGage;
+
+    [Header("選択中の軍団を強調するシャドウ")]
+    [SerializeField] private List<GameObject> m_SelectTypeShadowList = new List<GameObject>();
 
     [SerializeField] private ForcesMenu m_ForcesMenu;
 
     public int SoldierValue { get; private set; }
-    /*public int m_MaxSoldierValue { get; private set; } = 1000;
-    public int m_MaxMoraleValue { get; private set; }
-    public int m_AttackValue { get; private set; }
-    public int m_DefenseValue { get; private set; }
-    public int m_OccupyValue { get; private set; }
-    public float m_MoveSpeed { get; private set; }
-    public int m_FundCostValue { get; private set; }
-    public int m_ResourceCostValue { get; private set; }*/
 
     public ForceData NewForcesData { get; private set; } = new ForceData();
 
@@ -59,6 +82,12 @@ public class EnlistMenu : TacticalMenu
 
     private float m_WarninigTime = 0.0f;
     private const float kMaxWarninigTime = 3.0f;
+
+    private const float kMaxGageWidth = 150.0f;
+    private const float kMaxAttackPercent = 60.0f;
+    private const float kMaxDefencePercent = 75.0f;
+    private const float kMaxOccupyPercent = 30.0f;
+    private const float kMaxSpeedkPercent = 10.0f;
 
     private void Start()
     {
@@ -82,45 +111,47 @@ public class EnlistMenu : TacticalMenu
         }
     }
 
-    public void SelectInfantry()
+    /// <summary>
+    /// 兵科を選択する
+    /// </summary>
+    /// <param name="i"></param>
+    public void SelectSoldierTyoe(int i)
     {
-        NewForcesData = BattleSystemManager.Instance.SetEnlistData(ForceType.Infantry);
-        Debug.Log("歩兵選択中");
-        m_ForcesTypeText.SetText("歩兵");
-        SoldierValue = 0;
-        m_SoldierSlider.value = SoldierValue;
-    }
-    public void SelectMilitia()
-    {
-        NewForcesData = BattleSystemManager.Instance.SetEnlistData(ForceType.Militia);
-        Debug.Log("民兵選択中");
-        m_ForcesTypeText.SetText("民兵");
-        SoldierValue = 0;
-        m_SoldierSlider.value = SoldierValue;
-    }
-    public void SelectArtillery()
-    {
-        NewForcesData = BattleSystemManager.Instance.SetEnlistData(ForceType.Artillery);
-        Debug.Log("砲兵選択中");
-        m_ForcesTypeText.SetText("砲兵");
-        SoldierValue = 0;
-        m_SoldierSlider.value = SoldierValue;
-    }
-    public void SelectCavalry()
-    {
-        NewForcesData = BattleSystemManager.Instance.SetEnlistData(ForceType.Cavalry);
-        Debug.Log("騎兵選択中");
-        m_ForcesTypeText.SetText("騎兵");
-        SoldierValue = 0;
-        m_SoldierSlider.value = SoldierValue;
-    }
-    public void SelectTank()
-    {
-        NewForcesData = BattleSystemManager.Instance.SetEnlistData(ForceType.Tank);
-        Debug.Log("戦車兵選択中");
-        m_ForcesTypeText.SetText("戦車兵");
-        SoldierValue = 0;
-        m_SoldierSlider.value = SoldierValue;
+        var type = (ForceType)i;
+
+        switch (type)
+        {
+            case ForceType.Infantry:
+                m_ForcesTypeText.SetText("歩兵");
+                break;
+            case ForceType.Militia:
+                m_ForcesTypeText.SetText("民兵");
+                break;
+            case ForceType.Artillery:
+                m_ForcesTypeText.SetText("砲兵");
+                break;
+            case ForceType.Cavalry:
+                m_ForcesTypeText.SetText("竜騎兵");
+                break;
+            case ForceType.Tank:
+                m_ForcesTypeText.SetText("戦車兵");
+                break;
+        }
+
+        NewForcesData = BattleSystemManager.Instance.SetEnlistData(type);   //軍団データ更新
+
+        m_AttackText.SetText(NewForcesData.Attack.ToString());      //攻撃力テキスト
+        m_DefenceText.SetText(NewForcesData.Defense.ToString());    //防御力テキスト
+        m_OccupyText.SetText(NewForcesData.Occupy.ToString());      //占領力テキスト
+        m_SpeedText.SetText(NewForcesData.MoveSpeed.ToString());    //速度テキスト
+        m_ForceInfoText.SetText(NewForcesData.ForceInfo.ToString());//解説テキスト
+
+        m_AttackGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Attack / kMaxAttackPercent) * kMaxGageWidth);
+        m_DefenceGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Defense / kMaxDefencePercent) * kMaxGageWidth);
+        m_OccupyGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Occupy / kMaxOccupyPercent) * kMaxGageWidth);
+        m_SpeedGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.MoveSpeed / kMaxSpeedkPercent) * kMaxGageWidth);
+
+        SetActiveSelectTypeShadow(type);
     }
 
     //-----------------|ボタン用|プレイヤーの調整項目に応じて徴兵を行うコマンド------------------
@@ -142,14 +173,9 @@ public class EnlistMenu : TacticalMenu
             return;
         }
 
-            CountryData countryData = BattleSystemManager.Instance.SelectingCountry;
+        CountryData countryData = BattleSystemManager.Instance.PlayerCountry;
 
         ForceData newforce = NewForcesData; //新しい軍団のバッファ
-
-        if (m_ForcesNameInput.text == "")
-        {
-            m_ForcesNameInput.text = "第" + countryData.ForceList.Count.ToString() + "軍団";
-        }
 
         newforce.ForcesName = m_ForcesNameInput.text;   //軍団名入力
         newforce.Soldiers = SoldierValue;               //兵数入力
@@ -168,8 +194,8 @@ public class EnlistMenu : TacticalMenu
     /// </summary>
     public void ResetEnlistMenu()
     {
-        m_ForcesNameInput.text = "";
-        SelectInfantry();
+        m_ForcesNameInput.text = "第" + (BattleSystemManager.Instance.PlayerCountry.ForceList.Count + 1).ToString() + "軍団"; ;
+        SelectSoldierTyoe(0);
         m_SoldierSlider.value = 0;
     }
 
@@ -240,6 +266,10 @@ public class EnlistMenu : TacticalMenu
         m_IsUpdating = false;
     }
 
+    /// <summary>
+    /// 警告を出す
+    /// </summary>
+    /// <param name="warning"></param>
     private void SetActiveWarning(EnlistMenuWarning warning)
     {
         switch (warning)
@@ -257,5 +287,26 @@ public class EnlistMenu : TacticalMenu
 
         m_WarninigTime = 0;
         m_WarningPopup.SetActive(true);
+    }
+
+    /// <summary>
+    /// 選択中の兵科のシャドウのみオンにする
+    /// </summary>
+    /// <param name="type"></param>
+    private void SetActiveSelectTypeShadow(ForceType type)
+    {
+        var index = (int)type;
+
+        for (int i = 0; i < m_SelectTypeShadowList.Count; i++)
+        {
+            if (i == index)
+            {
+                m_SelectTypeShadowList[i].SetActive(true);
+            }
+            else
+            {
+                m_SelectTypeShadowList[i].SetActive(false);
+            }
+        }
     }
 }

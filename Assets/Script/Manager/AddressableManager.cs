@@ -18,6 +18,7 @@ public enum StatusDataType
     MoveSpeed = 6,
     FundCost = 7,
     ResourceCost = 8,
+    ForceInfo = 9,
 }
 
 public enum BuildingDataType
@@ -199,6 +200,7 @@ public class AddressableManager : SingletonManager<AddressableManager>
                 data.MoveSpeed = int.Parse(values[(int)StatusDataType.MoveSpeed]);      //移動値を挿入
                 data.FundCost = int.Parse(values[(int)StatusDataType.FundCost]);        //資金コストを挿入
                 data.ResourceCost = int.Parse(values[(int)StatusDataType.ResourceCost]);//資源コストを挿入
+                data.ForceInfo = values[(int)StatusDataType.ForceInfo];                 //兵科解説を挿入
 
                 statusDataDict[result] = data;  //データを挿入
             }

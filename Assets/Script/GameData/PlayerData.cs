@@ -59,7 +59,7 @@ public class PlayerData : MonoBehaviour
     /// <summary>
     /// –h‰q“I‚ÈAI‚Ìvl‚ğs‚¤
     /// </summary>
-    public void UpdateAIThinkingOnDefencive()
+    public void UpdateAIThinkingOnDate()
     {
         var fieldManager = FieldManager.Instance;
 
@@ -241,6 +241,42 @@ public class PlayerData : MonoBehaviour
         }
 
         //---------s“®‘I‘ğƒtƒF[ƒYEnd----------
+    }
+
+    /// <summary>
+    /// ‹Ù‹}‚Å“®‚©‚È‚¢‚Æ‚¢‚¯‚È‚¢‚È‚Ç‚Évl‚³‚¹‚é
+    /// </summary>
+    public void UpdateAIThinkingOnHour()
+    {
+        var fieldManager = FieldManager.Instance;
+
+        fieldManager.GetBorderAndStateData(CountryData);
+
+        foreach (var state in fieldManager.GetOwnedStateList(CountryData))
+        {
+            if (state.OccupiedCountry != null)  //©ƒXƒe[ƒg‚ª‚Ç‚±‚©‚©‚çN—ª‚³‚ê‚Ä‚¢‚é
+            {
+                var occupyForce = state.OccupiedCountry.AttackingForceGroupDict[state].GetListHead();   //‚±‚ÌƒXƒe[ƒg‚É‘Î‚·‚éUŒ‚‘åŒR’c‚Ìæ“ªŒR’c‚ğæ‚é
+
+                if (occupyForce.IsEnemyAttackingThisForcePlace(CountryData) != null)    //‚»‚ÌŒR’c‚ª‚±‚¿‚ç‚ÌŒR’c‚Æí“¬’†‚È‚ç
+                {
+                    break;  //‰½‚à‚µ‚È‚¢
+                }
+                else    //‹ó’ïR–³‚µ‚Åè—Ì‚³‚ê‚Ä‚¢‚½‚ç
+                {
+                    var randForce = CountryData.GetRandomFreeForce();   //’““Ô’†‚ÌŒR’c‚Ì‚¢‚¸‚ê‚©
+
+                    if (randForce != null)                              //‚ª‚¢‚ê‚Î
+                    {
+                        fieldManager.SetForceOnBorder(occupyForce.OwnerCountry.GetForceGroupAttackingBase(state)[0], randForce);   //“GŒR’c‚ªUŒ‚‚ğdŠ|‚¯‚Ä—ˆ‚Ä‚¢‚éƒXƒe[ƒg‚Ì‚Ç‚ê‚©‚É‘Î‚µ‚Äíü‚ğ’£‚é
+                    }
+                    else                                                //‚ª‚¢‚È‚¯‚ê‚Î
+                    {
+                        break;                                          //‰½‚à‚µ‚È‚¢
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>

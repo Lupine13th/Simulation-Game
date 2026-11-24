@@ -1,6 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public struct BattlePair
+{
+    public ForceGroup PlayerForce;
+    public ForceGroup EnemyForce;
+}
+
 public class WorldUIManager : SingletonManager<WorldUIManager>
 {
     [Header("ステート名UIのプレファブ")]
@@ -9,14 +15,17 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     [Header("軍団UIのプレファブ")]
     [SerializeField] private WorldSpaceUI_Force m_ForceUIPrefab;
 
-    [Header("ステート上アイコンのプレファブ")]
-    [SerializeField] private GameObject m_StateIconPrefab;
+    [Header("戦闘UIのプレファブ")]
+    [SerializeField] private WorldSpaceUI_Battle m_BattleUIPrefab;
 
     [Header("ステート名UIの親")]
     [SerializeField] private Transform m_StateUIParent;
 
     [Header("軍団UIの親")]
     [SerializeField] private Transform m_ForceUIParent;
+
+    [Header("戦闘UIの親")]
+    [SerializeField] private Transform m_BattleUIParent;
 
     /// <summary>
     /// ステートのリスト
@@ -32,6 +41,11 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     /// 軍団UIの辞書型
     /// </summary>
     public Dictionary<ForceGroup, WorldSpaceUI_Force> ForceUIDict { get; private set; } = new Dictionary<ForceGroup, WorldSpaceUI_Force>();
+
+    /// <summary>
+    /// 戦闘UIの辞書型
+    /// </summary>
+    public Dictionary<BattlePair, WorldSpaceUI_Battle> BattleUIDict { get; private set; } = new Dictionary<BattlePair, WorldSpaceUI_Battle>();
 
     private Camera m_MainCamera;
 
@@ -59,6 +73,8 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 
             WorldSpaceUI_State ui = Instantiate(m_StateUIPrefab, screenPos, Quaternion.identity ,m_StateUIParent);  //UI生成
 
+            ui.SetData(state);
+
             m_StateUIList.Add(ui);  //リストに追加
         }
 
@@ -71,6 +87,9 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     {
         RefreshUIPosition();
         UpdateForceUI();
+        UpdateStateUI();
+
+        Debug.Log(BattleUIDict.Count);
     }
 
     /// <summary>
@@ -148,12 +167,27 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 
             for (int i = 0; i < garbageList.Count; i++)
             {
-                Destroy(garbageList[i].gameObject); //ゴミ箱の中を処理
+                Destroy(garbageList[i].gameObject); //ゴミ箱の中を処理  
                 Destroy(garbageList[i]);            //ゴミ箱の中を処理
             }
         }
 
         //==================軍団UI更新End====================
+
+
+        //==================戦闘UI更新==================
+
+        foreach (var ui in BattleUIDict)
+        {
+            RectTransform battleUiPos = ui.Value.GetComponent<RectTransform>();
+
+            var midPos = new Vector3((ui.Value.PlayerRect.localPosition.x + ui.Value.EnemyRect.localPosition.x) / 2, (ui.Value.PlayerRect.localPosition.y + ui.Value.EnemyRect.localPosition.y) / 2, (ui.Value.PlayerRect.localPosition.z + ui.Value.EnemyRect.localPosition.z) / 2);
+
+            battleUiPos.localPosition = midPos;
+            battleUiPos.localRotation = Quaternion.identity;
+        }
+
+        //==================戦闘UI更新END==================
     }
 
     /// <summary>
@@ -185,47 +219,46 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     }
 
     /// <summary>
+    /// 戦闘UI生成(この組み合わせでの初回戦闘時)
+    /// </summary>
+    /// <param name="playerForce"></param>
+    /// <param name="enemyForce"></param>
+    public void InstantiateBattleUI(ForceGroup playerForce, ForceGroup enemyForce)
+    {
+        Debug.Log("戦闘UI生成");
+
+        WorldSpaceUI_Battle ui = Instantiate(m_BattleUIPrefab, m_BattleUIParent);
+        ui.Init(playerForce, enemyForce);
+
+        BattleUIDict[new BattlePair() { PlayerForce = playerForce , EnemyForce = enemyForce }] = ui;
+    }
+
+    /// <summary>
+    /// 戦闘UI削除
+    /// </summary>
+    public void RemoveBattleUI(ForceGroup group)
+    {
+        foreach (var ui in BattleUIDict)    //戦闘UIを検索
+        {
+            if (ui.Key.PlayerForce == group || ui.Key.EnemyForce == group) //この大軍団が表示されている戦闘UIがあれば
+            {
+                Destroy(ui.Value.gameObject);
+                Destroy(ui.Value);
+                BattleUIDict.Remove(ui.Key);
+                break;
+            }
+        }
+    }
+
+
+    /// <summary>
     /// ステートUIの情報を更新
     /// </summary>
     public void UpdateStateUI()
     {
-        for (int i = 0; i < m_StateList.Count; i++)
+        foreach (var stateui in m_StateUIList)
         {
-            if (m_StateList[i].OwnedCountry == null)    //誰も持っていないステートの場合
-            {
-                m_StateUIList[i].BackGround.color = Color.white;    //背景を白色に
-                m_StateUIList[i].FlagImage.sprite = null;           //国旗は無しで
-
-                m_StateUIList[i].StateNameText.color = Color.black;
-                m_StateUIList[i].PlayerMarker.gameObject.SetActive(false);
-            }
-            else
-            {
-                Vector3 color = m_StateList[i].OwnedCountry.CountryColor;
-
-                m_StateUIList[i].BackGround.color = new Color(color.x, color.y, color.z);       //背景を勢力の色に
-                m_StateUIList[i].FlagImage.sprite = m_StateList[i].OwnedCountry.CountryFlag;    //国旗もロード
-
-                if (color.x > 0.5f && color.y > 0.5f && color.z > 0.5f) //背景が白に近い場合テキストを黒色にする
-                {
-                    m_StateUIList[i].StateNameText.color = Color.black;
-                }
-                else
-                {
-                    m_StateUIList[i].StateNameText.color = Color.white;
-                }
-
-                if (m_StateList[i].OwnedCountry == BattleSystemManager.Instance.PlayerCountry)  //もしプレイヤー勢力のタグならば
-                {
-                    m_StateUIList[i].PlayerMarker.gameObject.SetActive(true);
-                }
-                else
-                {
-                    m_StateUIList[i].PlayerMarker.gameObject.SetActive(false);
-                }
-            }
-
-            m_StateUIList[i].StateNameText.SetText(m_StateList[i].StateNameJP);             //ステート名をテキストに入力
+            stateui.UpdateStateUI(stateui.StateData);
         }
     }
 

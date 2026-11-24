@@ -61,6 +61,7 @@
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.4.6f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_Battle.cs" />
     <Compile Include="Assets\Script\InGameUI\BuildingMenu.cs" />
     <Compile Include="Assets\Script\Manager\NotificationManager.cs" />
     <Compile Include="Assets\Script\InGameUI\InventryUI.cs" />
@@ -75,16 +76,16 @@
     <Compile Include="Assets\Script\Manager\BattleSystemManager.cs" />
     <Compile Include="Assets\Script\InGameUI\OrderMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\Popup\StatePopup.cs" />
-    <Compile Include="Assets\Script\InGameUI\WorldSpaceUI_Battle.cs" />
     <Compile Include="Assets\Script\InGameUI\CountryMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\CountryButton.cs" />
+    <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_Force.cs" />
     <Compile Include="Assets\UniGif\UniGifExtension.cs" />
     <Compile Include="Assets\Script\Manager\MousePointerUIManager.cs" />
     <Compile Include="Assets\Script\GameData\PlayerData.cs" />
     <Compile Include="Assets\Script\Manager\PopupManager.cs" />
     <Compile Include="Assets\Script\InGameUI\ResultUI.cs" />
-    <Compile Include="Assets\Script\InGameUI\WorldSpaceUI_Force.cs" />
     <Compile Include="Assets\Script\InGameUI\ForceDataUI.cs" />
+    <Compile Include="Assets\Script\Manager\WorldUIManager.cs" />
     <Compile Include="Assets\Script\InGameUI\StateMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\BuildingButton.cs" />
     <Compile Include="Assets\UniGif\UniGifDecoder.cs" />
@@ -94,7 +95,7 @@
     <Compile Include="Assets\Script\InGameUI\ForcesMenu.cs" />
     <Compile Include="Assets\UniGif\Example\Script\UniGifImage.cs" />
     <Compile Include="Assets\Script\Force\Force.cs" />
-    <Compile Include="Assets\Script\InGameUI\WorldSpaceUI_State.cs" />
+    <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_State.cs" />
     <Compile Include="Assets\Script\InGameUI\TimeCounterUI.cs" />
     <Compile Include="Assets\Script\InGameUI\FlagAndNameUI.cs" />
     <Compile Include="Assets\UniGif\UniGif.cs" />
@@ -104,7 +105,6 @@
     <Compile Include="Assets\Script\GameData\CountryData.cs" />
     <Compile Include="Assets\Script\InGameUI\BuildingUI.cs" />
     <Compile Include="Assets\Script\InGameUI\OrderMenuStateInfo.cs" />
-    <Compile Include="Assets\Script\InGameUI\WorldUIManager.cs" />
     <Compile Include="Assets\Script\Manager\AddressableManager.cs" />
     <Compile Include="Assets\Script\Force\ForceGroup.cs" />
     <Compile Include="Assets\Script\InGameUI\EnlistMenu.cs" />

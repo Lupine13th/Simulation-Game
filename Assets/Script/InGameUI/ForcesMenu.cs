@@ -9,7 +9,7 @@ public class ForcesMenu : TacticalMenu
     [SerializeField] private ForceDataUI m_ForcePrehab;
     [SerializeField] private EnlistMenu m_EnlistMenu;
 
-    private List<ForceDataUI> m_ForceUIList = new List<ForceDataUI>();
+    public List<ForceDataUI> ForceUIList { get; private set; } = new List<ForceDataUI>();
 
     private bool m_EditingForce = false;
 
@@ -39,7 +39,7 @@ public class ForcesMenu : TacticalMenu
             ForceDataUI currentForceObj = Instantiate(m_ForcePrehab, m_ListContent);  //ListにForce情報が記入されたUIオブジェクトを配置していく
             currentForceObj.SetForceDataUI(force);
             currentForceObj.RefreshPositionName();
-            m_ForceUIList.Add(currentForceObj);
+            ForceUIList.Add(currentForceObj);
         }
 
         m_EditingForce = false;
@@ -52,7 +52,7 @@ public class ForcesMenu : TacticalMenu
     {
         var garbageList = new List<ForceDataUI>();
 
-        foreach (var forceUi in m_ForceUIList)
+        foreach (var forceUi in ForceUIList)
         {
             if (forceUi.ForceData != null)
             {
@@ -66,7 +66,8 @@ public class ForcesMenu : TacticalMenu
 
         for (int i = 0; i < garbageList.Count; i++)
         {
-            m_ForceUIList.Remove(garbageList[i]);   //ゴミ箱の中を処理
+            Destroy(garbageList[i].gameObject);     //オブジェクト削除
+            ForceUIList.Remove(garbageList[i]);   //ゴミ箱の中を処理
         }
     }
 
@@ -90,7 +91,7 @@ public class ForcesMenu : TacticalMenu
 
         if (bsManager.CurrentEditState == EditState.None)    //編集モードになる前
         {
-            foreach (var UI in m_ForceUIList)
+            foreach (var UI in ForceUIList)
             {
                 UI.GetComponent<ForceDataUI>().OpenEditButton();                //編集ボタン出現
             }
@@ -99,7 +100,7 @@ public class ForcesMenu : TacticalMenu
         }
         else if (bsManager.CurrentEditState == EditState.Force)  //編集モード後
         {
-            foreach (var UI in m_ForceUIList)
+            foreach (var UI in ForceUIList)
             {
                 UI.GetComponent<ForceDataUI>().CloseEditButton();               //編集ボタン消去
             }
@@ -132,7 +133,7 @@ public class ForcesMenu : TacticalMenu
 
         if (on)     //編集モード:オン
         {
-            foreach (var UI in m_ForceUIList)
+            foreach (var UI in ForceUIList)
             {
                 UI.GetComponent<ForceDataUI>().OpenEditButton();                //編集ボタン出現
             }
@@ -141,7 +142,7 @@ public class ForcesMenu : TacticalMenu
         }
         else if (!on)  //編集モード:オフ
         {
-            foreach (var UI in m_ForceUIList)
+            foreach (var UI in ForceUIList)
             {
                 UI.GetComponent<ForceDataUI>().CloseEditButton();               //編集ボタン消去
             }
@@ -167,12 +168,12 @@ public class ForcesMenu : TacticalMenu
 
     public void UpdateForceUI(CountryData country)
     {
-        foreach (var obj in m_ForceUIList)
+        foreach (var obj in ForceUIList)
         {
             Destroy(obj.gameObject);
         }
 
-        m_ForceUIList.Clear();
+        ForceUIList.Clear();
 
         InstanciateForceDataUI(country);
     }

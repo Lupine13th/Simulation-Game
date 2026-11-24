@@ -554,9 +554,7 @@ public class FieldManager : SingletonManager<FieldManager>
             {
                 var group = new ForceGroup();
 
-                group.SetAttackState(state);            //駐屯ステートを登録
-                group.ThisPlaceForceList.Add(force);    //この軍団を大軍団に加える
-                group.UpdateDatas();
+                group.BorderGroupInit(state, force, country);
 
                 country.AttackingForceGroupDict.Add(state, group);            //駐屯中のステートにおける大軍団データを生成
 
@@ -645,9 +643,7 @@ public class FieldManager : SingletonManager<FieldManager>
         if (state.GuarrisonModel == null)       //駐屯モデルが居なければ
         {
             var group = new ForceGroup();
-            group.SetGuarrisonState(state);   //駐屯ステートを登録
-            group.ThisPlaceForceList.Add(force);    //この軍団を大軍団に加える
-            group.UpdateDatas();
+            group.GuarrisonGroupInit(state, force, country);
 
             country.GuardingForceGroupDict.Add(state, group);            //駐屯中のステートにおける大軍団データを生成
 

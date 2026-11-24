@@ -334,8 +334,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                     if (SelectingState != null) SelectingState.ResetStateColor();   //選択ステートの色をリセット
 
                     selectingProvince = hit.collider.GetComponent<Province>();      //クリックしたプロヴィンス
-                    SelectingState = selectingProvince.OwnedState;                  //選択ステートに設定
-                    SelectingCountry = SelectingState.OwnedCountry;
 
                     PopupManager.Instance.InstantiateStatePopupOnMousePosition(selectingProvince.OwnedState);   //ステート用ポップアップを生成
                     break;
@@ -513,7 +511,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             MenuDict[MenuType.Country].GetComponent<CountryMenu>().SetCountryDataforMenu(SelectingCountry);   //戦術メニューテキスト入力
         }
 
-        SetLabel(1);
+        SetLabel(0);
 
         ChangeOwnedAllStateColor(SelectingCountry, FieldManager.Instance.StateColorDict[StateColorType.Selecting]);
     }
@@ -596,6 +594,17 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public void SetLabel(int index)
     {
         ResetAllLabel();
+
+        if (SelectingCountry == PlayerCountry)
+        {
+            m_LabelList[1].SetActive(true);
+            m_LabelList[2].SetActive(true);
+        }
+        else
+        {
+            m_LabelList[1].SetActive(false);
+            m_LabelList[2].SetActive(false);
+        }
 
         Transform labelPos = m_LabelList[index].transform;
 
@@ -743,6 +752,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         force.MoveSpeed = data.MoveSpeed;           //移動スピード
         force.FundCost = data.FundCost;             //一人当たりの資金コスト
         force.ResourceCost = data.ResourceCost;     //一人当たりの資源コスト
+        force.ForceInfo = data.ForceInfo;     //一人当たりの資源コスト
 
         force.Soldiers = 0;                         //初期の兵数
 

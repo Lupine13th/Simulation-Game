@@ -451,7 +451,18 @@ public class CountryData
         AllSoldiers = currentAllSoldiers;                   //国家の全兵力のステータスに更新
 
         //====================「兵力」に関する情報の更新End===================
+
+
+        //====================「AI思考」の更新===================
+
+        if (!OwnedPlayerData.IsPlayer)    //もしプレイヤー国家じゃなかったら
+        {
+            OwnedPlayerData.UpdateAIThinkingOnHour();  //AIの思考を更新
+        }
+
+        //====================「AI思考」の更新===================
     }
+
 
     /// <summary>
     /// 1日ごとの国家情報を更新
@@ -540,7 +551,7 @@ public class CountryData
 
         if (!OwnedPlayerData.IsPlayer)    //もしプレイヤー国家じゃなかったら
         {
-            OwnedPlayerData.UpdateAIThinkingOnDefencive();  //AIの思考を更新
+            OwnedPlayerData.UpdateAIThinkingOnDate();  //AIの思考を更新
         }
 
         //====================「AI思考」の更新End===================

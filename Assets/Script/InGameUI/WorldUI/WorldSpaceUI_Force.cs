@@ -22,6 +22,10 @@ public class WorldSpaceUI_Force : MonoBehaviour
 
     [Header("UI”wŒi")]
     [SerializeField] private Image m_BackGround;
+    [Header("m‹CƒQ[ƒW")]
+    [SerializeField] private Image m_MoraleGage;
+    [Header("•â‹‹ƒQ[ƒW")]
+    [SerializeField] private Image m_SupplyGage;
 
     [Header("UI”wŒi(¬)")]
     [SerializeField] private Image m_SmallBackGround;
@@ -70,6 +74,8 @@ public class WorldSpaceUI_Force : MonoBehaviour
     public TextMeshProUGUI DefenceText => m_DefenceText;
 
     public static int TotalCount = 0;
+
+    public const float kMaxGageWidth = 100.0f;
 
     private void Awake()
     {
@@ -120,9 +126,11 @@ public class WorldSpaceUI_Force : MonoBehaviour
             AttackText.SetText(force.AttackPower.ToString());   //ŒR’c‚ÌUŒ‚—Í‚ğ“ü—Í
             DefenceText.SetText(force.DefensePower.ToString()); //ŒR’c‚Ì–hŒä—Í‚ğ“ü—Í
 
+            m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (force.Morale / force.MaxMorale) * kMaxGageWidth);
+
             if (force.OwnerCountry == BattleSystemManager.Instance.PlayerCountry)   //ƒvƒŒƒCƒ„[¨—Í‚ÌŒR‚È‚ç‚Î
             {
-                BackGround.color = Color.green;
+                BackGround.color = Color.darkGreen;
             }
             else if (BattleSystemManager.Instance.PlayerCountry.EnemyCountryList.Contains(force.OwnerCountry))  //“G¨—Í‚ÌŒR‚È‚ç‚Î
             {
@@ -134,7 +142,7 @@ public class WorldSpaceUI_Force : MonoBehaviour
             }
             else
             {
-                BackGround.color = Color.gray;
+                BackGround.color = Color.darkGray;
             }
         }
         else
@@ -144,7 +152,7 @@ public class WorldSpaceUI_Force : MonoBehaviour
 
             if (force.OwnerCountry == BattleSystemManager.Instance.PlayerCountry)   //ƒvƒŒƒCƒ„[¨—Í‚ÌŒR‚È‚ç‚Î
             {
-                m_SmallBackGround.color = Color.green;
+                m_SmallBackGround.color = Color.darkGreen;
             }
             else if (BattleSystemManager.Instance.PlayerCountry.EnemyCountryList.Contains(force.OwnerCountry))  //“G¨—Í‚ÌŒR‚È‚ç‚Î
             {
@@ -156,7 +164,7 @@ public class WorldSpaceUI_Force : MonoBehaviour
             }
             else
             {
-                m_SmallBackGround.color = Color.gray;
+                m_SmallBackGround.color = Color.darkGray;
             }
         }
     }

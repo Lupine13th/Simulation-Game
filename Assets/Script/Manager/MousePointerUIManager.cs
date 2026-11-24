@@ -1,10 +1,30 @@
-using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+
+public enum ButtonType
+{
+    None,
+    CountryMenu,
+    ForceMenu,
+    ForceEdit,
+    EnlistMenu,
+    Enlist,
+    DiplomacyMenu,
+    DeclareWar,
+    FormAlliance,
+}
+
+[Serializable]
+public struct ButtonData
+{
+    public ButtonType type;
+    public string objName;
+}
 
 public class MousePointerUIManager : SingletonManager<MousePointerUIManager>
 {
@@ -20,6 +40,9 @@ public class MousePointerUIManager : SingletonManager<MousePointerUIManager>
     [SerializeField] private TextMeshProUGUI m_LeftClickText;
     [Header("右クリックイメージ")]
     [SerializeField] private TextMeshProUGUI m_RightClickText;
+
+    [Header("タッチ可能ボタンリスト")]
+    [SerializeField] private List<ButtonData> m_TachiableButtonList;
 
     private Camera m_MainCamera;
 
@@ -105,9 +128,9 @@ public class MousePointerUIManager : SingletonManager<MousePointerUIManager>
 
                 if (m_PointingObjectName == "BaseProvince(Clone)" || m_PointingObjectName == "Border(Clone)")   //プロヴィンスに触れている = ステートに触れている
                 {
-                    m_LeftClickText.SetText("勢力メニューを開く");
+                    m_LeftClickText.SetText("ステート表示");
                     m_RightClickImage.gameObject.SetActive(true);
-                    m_RightClickText.SetText("ステートメニューを開く");
+                    m_RightClickText.SetText("国家選択");
                 }
                 else
                 {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
 
 public enum BattleResult
 {
@@ -11,6 +12,11 @@ public enum BattleResult
 
 public class ForceGroup
 {
+    /// <summary>
+    /// Š‘®¨—Í
+    /// </summary>
+    public CountryData BelongCountry { get; private set; }
+
     /// <summary>
     /// ‚±‚ÌƒXƒe[ƒg‹y‚Ñ‘‹«‚É‚¢‚éŒR’c
     /// </summary>
@@ -47,6 +53,34 @@ public class ForceGroup
     public const int MaxNotBattleCount = 3;
 
     public bool InBattle { get; private set; } = false;
+
+    /// <summary>
+    /// ’““Ô‘åŒR’c‚ğ¶¬‚ÉŒÄ‚Ô
+    /// </summary>
+    /// <param name="state"></param>
+    /// <param name="firstForce"></param>
+    /// <param name="country"></param>
+    public void GuarrisonGroupInit(State state, Force firstForce, CountryData country)
+    {
+        SetGuarrisonState(state);               //’““ÔƒXƒe[ƒg‚ğ“o˜^
+        ThisPlaceForceList.Add(firstForce);     //‚±‚ÌŒR’c‚ğ‘åŒR’c‚É‰Á‚¦‚é
+        SetBelongCountry(country);              //Š—L¨—Í‚ğİ’è
+        UpdateDatas();
+    }
+
+    /// <summary>
+    /// NU‘åŒR’c‚ğ¶¬‚ÉŒÄ‚Ô
+    /// </summary>
+    /// <param name="state"></param>
+    /// <param name="firstForce"></param>
+    /// <param name="country"></param>
+    public void BorderGroupInit(State state, Force firstForce, CountryData country)
+    {
+        SetAttackState(state);                  //’““ÔƒXƒe[ƒg‚ğ“o˜^
+        ThisPlaceForceList.Add(firstForce);     //‚±‚ÌŒR’c‚ğ‘åŒR’c‚É‰Á‚¦‚é
+        SetBelongCountry(country);              //Š—L¨—Í‚ğİ’è
+        UpdateDatas();
+    }
 
     public void UpdateDatas()
     {
@@ -95,6 +129,10 @@ public class ForceGroup
     /// </summary>
     public Force GetListHead()
     {
+        if (ThisPlaceForceList.Count == 0)
+        {
+            return null;
+        }
         return ThisPlaceForceList[0];
     }
 
@@ -116,39 +154,9 @@ public class ForceGroup
     /// <param name="force"></param>
     public void RemoveForce(Force force)
     {
-        var country = force.OwnerCountry;
-
         ThisPlaceForceList.Remove(force);   //ŒR’c‚ğíœ
 
-        if (ThisPlaceForceList.Count == 0)  //‚à‚µŒR’c‚ª‚¢‚È‚­‚È‚ê‚Î
-        {
-            if (country.AttackingForceGroupDict.ContainsValue(this))    //UŒ‚’†‚Ì‘åŒR’c‚¾‚Á‚½‚ç
-            {
-                foreach (var pair in country.AttackingForceGroupDict)
-                {
-                    if (pair.Value.Equals(this))
-                    {
-                        ModelManager.Instance.ChangeBattleModel(false, AttackingState, country, this);  //ƒ‚ƒfƒ‹íœ
-                        WorldUIManager.Instance.RemoveForceUI(this);        //UIíœ
-                        country.AttackingForceGroupDict.Remove(pair.Key);   //‘åŒR’cíœ
-                        break;  //ŠY“–‚·‚é‚à‚Ì‚ª•¡”‚È‚¯‚ê‚Î‚±‚±‚ÅI—¹
-                    }
-                }
-            }
-            else if (country.GuardingForceGroupDict.ContainsValue(this))//–h‰q’†‚Ì‘åŒR’c‚¾‚Á‚½‚ç
-            {
-                foreach (var pair in country.GuardingForceGroupDict)
-                {
-                    if (pair.Value.Equals(this))
-                    {
-                        ModelManager.Instance.ChangeGuarrisonModel(false, GuardingState, this);  //ƒ‚ƒfƒ‹íœ
-                        WorldUIManager.Instance.RemoveForceUI(this);        //UIíœ
-                        country.GuardingForceGroupDict.Remove(pair.Key);    //‘åŒR’cíœ
-                        break;  //ŠY“–‚·‚é‚à‚Ì‚ª•¡”‚È‚¯‚ê‚Î‚±‚±‚ÅI—¹
-                    }
-                }
-            }
-        }
+        RemoveForceGroup();
     }
 
     /// <summary>
@@ -217,10 +225,46 @@ public class ForceGroup
             
         }
 
-        
-        
-
         return mostCountResult;
+    }
+
+    /// <summary>
+    /// ‚±‚Ì‘åŒR’c‚ğíœ
+    /// </summary>
+    public void RemoveForceGroup()
+    {
+        if (ThisPlaceForceList.Count == 0)  //‚à‚µŒR’c‚ª‚¢‚È‚­‚È‚ê‚Î
+        {
+            if (BelongCountry.AttackingForceGroupDict.ContainsValue(this))    //UŒ‚’†‚Ì‘åŒR’c‚¾‚Á‚½‚ç
+            {
+                foreach (var pair in BelongCountry.AttackingForceGroupDict)
+                {
+                    if (pair.Value.Equals(this))
+                    {
+                        ModelManager.Instance.ChangeBattleModel(false, AttackingState, BelongCountry, this);  //ƒ‚ƒfƒ‹íœ
+                        WorldUIManager.Instance.RemoveForceUI(this);                //UIíœ
+                        BelongCountry.AttackingForceGroupDict.Remove(pair.Key);     //‘åŒR’cíœ
+
+                        WorldUIManager.Instance.RemoveBattleUI(this);
+
+                        break;  //ŠY“–‚·‚é‚à‚Ì‚ª•¡”‚È‚¯‚ê‚Î‚±‚±‚ÅI—¹
+                    }
+                }
+            }
+            else if (BelongCountry.GuardingForceGroupDict.ContainsValue(this))//–h‰q’†‚Ì‘åŒR’c‚¾‚Á‚½‚ç
+            {
+                foreach (var pair in BelongCountry.GuardingForceGroupDict)
+                {
+                    if (pair.Value.Equals(this))
+                    {
+                        ModelManager.Instance.ChangeGuarrisonModel(false, GuardingState, this);  //ƒ‚ƒfƒ‹íœ
+                        WorldUIManager.Instance.RemoveForceUI(this);                //UIíœ
+                        BelongCountry.GuardingForceGroupDict.Remove(pair.Key);      //‘åŒR’cíœ
+                        break;  //ŠY“–‚·‚é‚à‚Ì‚ª•¡”‚È‚¯‚ê‚Î‚±‚±‚ÅI—¹
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -230,5 +274,10 @@ public class ForceGroup
     public void ResetBattleResult()
     {
         BattleResultList.Clear();
+    }
+
+    public void SetBelongCountry(CountryData country)
+    {
+        BelongCountry = country;
     }
 }

@@ -99,5 +99,6 @@ public class ForceDataUI : MonoBehaviour
     public void DeleteLink()
     {
         ForceData.SetLinkedUI(null);
+        ForceData = null;
     }
 }

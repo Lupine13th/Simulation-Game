@@ -5,11 +5,11 @@ using UnityEngine;
 
 public enum ForceType
 {
-    Infantry,
-    Militia,
-    Artillery,
-    Cavalry,
-    Tank
+    Infantry = 0,
+    Militia = 1,
+    Artillery = 2,
+    Cavalry = 3,
+    Tank = 4
 }
 
 public enum BattleType
@@ -34,6 +34,13 @@ public struct ForceData
     public ForceType ForceType;
     public CountryData OwnerCountry;
     public float MoveSpeed;
+    public string ForceInfo;
+}
+
+public struct BattleLog
+{
+    public int TakenDamage;
+    public int Damage;
 }
 
 public enum ForceAction
@@ -76,6 +83,11 @@ public class Force
     /// 現在駐屯を行っているステートのID
     /// </summary>
     public State CurrentGuarrisonState { get; private set; }
+
+    /// <summary>
+    /// 戦闘ログ(48時間分)
+    /// </summary>
+    public List<BattleLog> BattleLogList { get; private set; } = new List<BattleLog>();
 
     public void SetForceData(ForceData data)
     {
@@ -200,8 +212,13 @@ public class Force
         float ownDamage = 0;
         float enemyDamage = 0;
 
-        float thisSoldiersCorrection = 1.0f + BelongGroup.AllSoldier / 500f;
-        float enemySoldiersCorrection = 1.0f + enemyForce.BelongGroup.AllSoldier / 500f;
+        float thisSoldiersCorrection = 1.0f + BelongGroup.AllSoldier / 10000f;
+        float enemySoldiersCorrection = 1.0f + enemyForce.BelongGroup.AllSoldier / 10000f;
+
+        if (!WorldUIManager.Instance.BattleUIDict.ContainsKey(new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }) && OwnerCountry == BattleSystemManager.Instance.PlayerCountry) //この組み合わせの戦闘UIが作られて居なかったら
+        {
+            WorldUIManager.Instance.InstantiateBattleUI(BelongGroup, enemyForce.BelongGroup);   //生成する
+        }
 
         switch (type)
         {
@@ -213,8 +230,8 @@ public class Force
                 ownDamage *= enemySoldiersCorrection;   //軍量による補正値
                 enemyDamage *= thisSoldiersCorrection;  //軍量による補正値
 
-                ownDamage /= 5;
-                enemyDamage /= 5;
+                ownDamage /= 10;
+                enemyDamage /= 10;
 
                 if (ownDamage < 0)
                 {
@@ -235,8 +252,8 @@ public class Force
                 ownDamage *= enemySoldiersCorrection;   //軍量による補正値
                 enemyDamage *= thisSoldiersCorrection;  //軍量による補正値
 
-                ownDamage /= 5;
-                enemyDamage /= 5;
+                ownDamage /= 10;
+                enemyDamage /= 10;
 
                 if (ownDamage < 0)
                 {
@@ -254,7 +271,10 @@ public class Force
         Damaged((int)ownDamage);
         enemyForce.Damaged((int)enemyDamage);
 
-        Debug.Log(ForcesName + "へ" + ownDamage +"ダメージ　　　　　" + enemyForce.ForcesName + "へ" + enemyDamage + "ダメージ");
+        AddBattleLog((int)ownDamage, (int)enemyDamage);
+
+
+        //Debug.Log(ForcesName + "へ" + ownDamage +"ダメージ　　　　　" + enemyForce.ForcesName + "へ" + enemyDamage + "ダメージ");
 
         if (thisForceDice > enemyForceDice)
         {
@@ -293,6 +313,17 @@ public class Force
             BelongGroup.RemoveForce(this);
                 
             OwnerCountry.ForceList.Remove(this);            //勢力のリストからも削除
+
+            if (BattleSystemManager.Instance.MenuDict[MenuType.Forces] is ForcesMenu menu)
+            {
+                foreach (var list in menu.ForceUIList)
+                {
+                    if (list.ForceData == this) //もし軍団メニュー内にこの軍団を示すものがあれば
+                    {
+                        list.DeleteLink();
+                    }
+                }
+            }
         }
 
         OwnerCountry.AddDeathCount(damage);
@@ -365,5 +396,22 @@ public class Force
         Commander = new CommanderData();                                //指揮官データ作成
         Commander.Init();                                               //ステータス決定
         Commander.SetPortrait(OwnerCountry.GetRandomCommander());       //ランダムなポートレートを割り当て
+    }
+
+    /// <summary>
+    /// 戦闘ログを作る
+    /// </summary>
+    public void AddBattleLog(int takenDamage, int damage)
+    {
+        var log = new BattleLog();
+        log.TakenDamage = takenDamage;
+        log.Damage = damage;
+
+        if (BattleLogList.Count >= 48)  //48時間分のリストがいっぱいだったら
+        {
+            BattleLogList.Remove(BattleLogList[0]);
+        }
+
+        BattleLogList.Add(log);
     }
 }
