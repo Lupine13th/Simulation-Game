@@ -8326,9 +8326,11 @@ MonoBehaviour:
   m_StateUIPrefab: {fileID: 4504658774170496001, guid: ace22db06e6045742bd3bb53ed546dff, type: 3}
   m_ForceUIPrefab: {fileID: 5339750222425188143, guid: c85155944894e744993a903504738a54, type: 3}
   m_BattleUIPrefab: {fileID: 8128961744503602565, guid: 2f6724e3f89d0954ba92d009502503a4, type: 3}
+  m_CountryUIPrefab: {fileID: 6978837971076446453, guid: fcdfe788ddc8c0541a0ecb9b3c4bbe45, type: 3}
   m_StateUIParent: {fileID: 1017830356}
   m_ForceUIParent: {fileID: 30075030}
   m_BattleUIParent: {fileID: 571051637}
+  m_CountryUIParent: {fileID: 2001097133}
 --- !u!114 &710347716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8408,6 +8410,7 @@ RectTransform:
   - {fileID: 30075030}
   - {fileID: 1017830356}
   - {fileID: 571051637}
+  - {fileID: 2001097133}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -8987,6 +8990,7 @@ GameObject:
   - component: {fileID: 736128271}
   - component: {fileID: 736128273}
   - component: {fileID: 736128272}
+  - component: {fileID: 736128274}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -9051,6 +9055,62 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 736128270}
   m_CullTransparentMesh: 1
+--- !u!114 &736128274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 736128270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 736128272}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1136817507}
+        m_TargetAssemblyTypeName: ForcesMenu, Assembly-CSharp
+        m_MethodName: CloseEnlistMenu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &771775687
 GameObject:
   m_ObjectHideFlags: 0
@@ -24716,6 +24776,41 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1989491667}
   m_CullTransparentMesh: 1
+--- !u!1 &2001097132
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2001097133}
+  m_Layer: 5
+  m_Name: CountryParent
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2001097133
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2001097132}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 710347719}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2014695836
 GameObject:
   m_ObjectHideFlags: 0
@@ -27007,7 +27102,7 @@ PrefabInstance:
       objectReference: {fileID: 1310085120}
     - target: {fileID: 5457979234955667955, guid: 40321499fb981dc48925b33e4cac63cf, type: 3}
       propertyPath: m_StateCount
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5457979234955667955, guid: 40321499fb981dc48925b33e4cac63cf, type: 3}
       propertyPath: m_StatePrefab

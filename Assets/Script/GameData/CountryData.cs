@@ -491,6 +491,8 @@ public class CountryData
             {
                 WorldUIManager.Instance.ForceUIDict[force].SetResultText(result);   //‚±‚ÌŒR’c—p‚ÌUI
             }
+
+            force.ResetBattleResult();
         }
 
         foreach (var force in GuardingForceGroupDict.Values.ToArray())  //–hŒä•”‘à‚Ìˆ—
@@ -513,6 +515,8 @@ public class CountryData
             {
                 WorldUIManager.Instance.ForceUIDict[force].SetResultText(result);   //‚±‚ÌŒR’c—p‚ÌUI
             }
+
+            force.ResetBattleResult();
         }
 
         //====================u•º—Ív‚ÉŠÖ‚·‚éî•ñ‚ÌXV===================

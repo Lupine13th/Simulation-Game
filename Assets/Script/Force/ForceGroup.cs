@@ -168,12 +168,30 @@ public class ForceGroup
     }
 
     /// <summary>
+    /// Š‘®¨—Í‚ğİ’è
+    /// </summary>
+    /// <param name="country"></param>
+    public void SetBelongCountry(CountryData country)
+    {
+        BelongCountry = country;
+    }
+
+    /// <summary>
     /// í“¬Œ‹‰Ê‚ğ’Ç‰Á
     /// </summary>
     /// <param name="result"></param>
     public void AddBattleResult(BattleResult result)
     {
         BattleResultList.Add(result);
+    }
+
+    /// <summary>
+    /// í“¬Œ‹‰Ê‚ğƒNƒŠƒA
+    /// </summary>
+    /// <param name="result"></param>
+    public void ResetBattleResult()
+    {
+        BattleResultList.Clear();
     }
 
     /// <summary>
@@ -268,16 +286,30 @@ public class ForceGroup
     }
 
     /// <summary>
-    /// í“¬Œ‹‰Ê‚ğƒNƒŠƒA
+    /// ‚±‚Ì‘åŒR’c‚É’u‚¯‚éx‰‡UŒ‚‚Ìƒ_ƒ[ƒW‚ğŒvZ
     /// </summary>
-    /// <param name="result"></param>
-    public void ResetBattleResult()
+    /// <returns></returns>
+    public float CalculateSupportDamage()
     {
-        BattleResultList.Clear();
-    }
+        var lastdamage = 0.0f;
 
-    public void SetBelongCountry(CountryData country)
-    {
-        BelongCountry = country;
+        for (int i = 0; i < ThisPlaceForceList.Count; i++)
+        {
+            if ((ThisPlaceForceList[i].ForceType == ForceType.Artillery || ThisPlaceForceList[i].ForceType == ForceType.Tank) && i != 0)    //–C•º‚©íÔ•º‚Å‚ ‚èAæ“ª‚ÌŒR’c‚¶‚á‚È‚¢
+            {
+                var damage = ThisPlaceForceList[i].AttackPower * (1.0f + ThisPlaceForceList[i].Commander.Attack * 0.2f);                    //ŒR’c‚ÌUŒ‚—Í‚ÆwŠöŠ¯‚ÌUŒ‚—Í‚ğŠî‚Éƒx[ƒX‚Ìƒ_ƒ[ƒW‚ğŒvZ
+                damage *= (ThisPlaceForceList[i].Soldiers / 1000f);                                                                         //•º”‚Å•â³
+                damage /= 10;
+
+                lastdamage += damage;
+            }
+        }
+
+        if (lastdamage < 0.5f)
+        {
+            lastdamage = 0.0f;
+        }
+
+        return lastdamage;
     }
 }

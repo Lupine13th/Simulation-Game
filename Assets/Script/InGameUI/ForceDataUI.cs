@@ -76,8 +76,8 @@ public class ForceDataUI : MonoBehaviour
         m_DefenseText.SetText(ForceData.DefensePower.ToString());
         m_CountryFlagImage.sprite = ForceData.OwnerCountry.CountryFlag;
 
-        m_SoldiersGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (ForceData.Soldiers / ForceData.MaxSoldiers) * kMaxGageWidth);
-        m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (ForceData.Morale / ForceData.MaxMorale) * kMaxGageWidth);
+        m_SoldiersGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Soldiers / (float)ForceData.MaxSoldiers) * kMaxGageWidth);
+        m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Morale / (float)ForceData.MaxMorale) * kMaxGageWidth);
     }
 
     public void OpenEditButton()

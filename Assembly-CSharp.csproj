@@ -92,6 +92,7 @@
     <Compile Include="Assets\Script\Manager\FieldManager.cs" />
     <Compile Include="Assets\Script\Custom\CustomButton.cs" />
     <Compile Include="Assets\Script\State\State.cs" />
+    <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_Country.cs" />
     <Compile Include="Assets\Script\InGameUI\ForcesMenu.cs" />
     <Compile Include="Assets\UniGif\Example\Script\UniGifImage.cs" />
     <Compile Include="Assets\Script\Force\Force.cs" />

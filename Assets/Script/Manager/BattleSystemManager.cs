@@ -286,19 +286,22 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                 cameraRotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 50.0f, 0.0f), cameraRotation);  //直上からの見下ろし位置へカメラを移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(false);
-                WorldUIManager.Instance.StateUIParent.gameObject.SetActive(true);
+                WorldUIManager.Instance.StateUIParent.gameObject.SetActive(false);
+                WorldUIManager.Instance.CountryUIParent.gameObject.SetActive(true);
                 break;
             case CamaraState.Tactical:
                 cameraRotation = Quaternion.Euler(60.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 20.0f, -20.0f), cameraRotation);//斜め上からの戦術カメラに移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(true);
                 WorldUIManager.Instance.StateUIParent.gameObject.SetActive(true);
+                WorldUIManager.Instance.CountryUIParent.gameObject.SetActive(false);
                 break;
             case CamaraState.Dramatic:
                 cameraRotation = Quaternion.Euler(15.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 5.0f, -20.0f), cameraRotation); //真横からのドラマティックカメラに移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(true);
                 WorldUIManager.Instance.StateUIParent.gameObject.SetActive(true);
+                WorldUIManager.Instance.CountryUIParent.gameObject.SetActive(false);
                 break;
         }
     }

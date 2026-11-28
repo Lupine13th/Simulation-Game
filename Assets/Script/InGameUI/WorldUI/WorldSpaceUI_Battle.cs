@@ -12,6 +12,8 @@ public class WorldSpaceUI_Battle : MonoBehaviour
     [SerializeField] private TextMeshProUGUI m_PlayerAllSoldierText;
     [Header("プレイヤー側の予定ダメージ")]
     [SerializeField] private TextMeshProUGUI m_PlayerAttackText;
+    [Header("プレイヤー側の支援攻撃マーク")]
+    [SerializeField] private GameObject m_PlayerSupportMark;
     [Header("敵側の旗")]
     [SerializeField] private Image m_EnemyFlagImage;
     [Header("敵側の指揮官ポートレート")]
@@ -20,6 +22,8 @@ public class WorldSpaceUI_Battle : MonoBehaviour
     [SerializeField] private TextMeshProUGUI m_EnemyAllSoldierText;
     [Header("敵側の予定ダメージ")]
     [SerializeField] private TextMeshProUGUI m_EnemyAttackText;
+    [Header("敵側の支援攻撃マーク")]
+    [SerializeField] private GameObject m_EnemySupportMark;
     [Header("プレイヤー側の旗(小)")]
     [SerializeField] private Image m_SmallPlayerFlagImage;
     [Header("敵側の旗(小)")]
@@ -167,6 +171,24 @@ public class WorldSpaceUI_Battle : MonoBehaviour
                 m_LargeUI.SetActive(true);
                 break;
         }
+    }
+    
+    /// <summary>
+    /// プレイヤーが背後から支援攻撃を受けているかのマーク
+    /// </summary>
+    /// <param name="on"></param>
+    public void SetActivePlayerSupportMark(bool on)
+    {
+        m_PlayerSupportMark.SetActive(on);
+    }
+
+    /// <summary>
+    /// 敵が背後から支援攻撃を受けているかのマーク
+    /// </summary>
+    /// <param name="on"></param>
+    public void SetActiveEnemySupportMark(bool on)
+    {
+        m_EnemySupportMark.SetActive(on);
     }
 
     /// <summary>

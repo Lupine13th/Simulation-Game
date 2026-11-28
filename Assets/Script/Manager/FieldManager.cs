@@ -226,7 +226,9 @@ public class FieldManager : SingletonManager<FieldManager>
                 playerData.SetPlayer(false, i); //‚»‚êˆÈŠO‚ÍAI
             }
 
-            country.InitEnlist();
+            country.InitEnlist();   //‰‰ñ‚Ì’¥•º
+
+            WorldUIManager.Instance.InstantiateCountryUI(country);  //UI‚Ì¶¬
         }
 
         //=====================‘‰Æ¶¬ƒtƒF[ƒYEnd=================
@@ -548,6 +550,7 @@ public class FieldManager : SingletonManager<FieldManager>
             }
         }
 
+        //--------------------‘åŒR’c‚ÉŠÖ‚·‚éˆ—--------------------
         if (country.BattleModelDict.ContainsKey(state))
         {
             if (country.BattleModelDict[state] == null) //ƒ‚ƒfƒ‹‚ª”z’u‚³‚ê‚Ä‚¢‚È‚¢(‚Ü‚¾‚±‚ÌƒXƒe[ƒg‚É‘Î‚·‚é‘Oü‚ÉŒR’c‚ª‚¢‚È‚¢)
@@ -573,6 +576,7 @@ public class FieldManager : SingletonManager<FieldManager>
                 force.SetBelongGroup(country.AttackingForceGroupDict[state]);           //ŒR’c‘¤‚É‘åŒR’cƒ|ƒCƒ“ƒ^‚ğ—^‚¦‚é
             }
         }
+        //--------------------‘åŒR’c‚ÉŠÖ‚·‚éˆ—END--------------------
 
         if (BattleSystemManager.Instance.PlayerCountry == force.OwnerCountry)   //ƒvƒŒƒCƒ„[‘‰Æ‚È‚ç
         {
@@ -640,6 +644,7 @@ public class FieldManager : SingletonManager<FieldManager>
             }
         }
 
+        //--------------------‘åŒR’c‚ÉŠÖ‚·‚éˆ—--------------------
         if (state.GuarrisonModel == null)       //’““Ôƒ‚ƒfƒ‹‚ª‹‚È‚¯‚ê‚Î
         {
             var group = new ForceGroup();
@@ -656,6 +661,7 @@ public class FieldManager : SingletonManager<FieldManager>
             country.GuardingForceGroupDict[state].SetGuarrisonState(state);         //’““ÔƒXƒe[ƒg‚ğ“o˜^
             force.SetBelongGroup(country.GuardingForceGroupDict[state]);            //ŒR’c‘¤‚É‘åŒR’cƒ|ƒCƒ“ƒ^‚ğ—^‚¦‚é
         }
+        //--------------------‘åŒR’c‚ÉŠÖ‚·‚éˆ—END--------------------
 
         //===========ƒ‚ƒfƒ‹‚ÉŠÖ‚·‚éˆ—==========
 

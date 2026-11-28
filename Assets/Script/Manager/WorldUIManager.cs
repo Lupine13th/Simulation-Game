@@ -11,21 +11,20 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 {
     [Header("ステート名UIのプレファブ")]
     [SerializeField] private WorldSpaceUI_State m_StateUIPrefab;
-
     [Header("軍団UIのプレファブ")]
     [SerializeField] private WorldSpaceUI_Force m_ForceUIPrefab;
-
     [Header("戦闘UIのプレファブ")]
     [SerializeField] private WorldSpaceUI_Battle m_BattleUIPrefab;
-
+    [Header("勢力名UIのプレファブ")]
+    [SerializeField] private WorldSpaceUI_Country m_CountryUIPrefab;
     [Header("ステート名UIの親")]
     [SerializeField] private Transform m_StateUIParent;
-
     [Header("軍団UIの親")]
     [SerializeField] private Transform m_ForceUIParent;
-
     [Header("戦闘UIの親")]
     [SerializeField] private Transform m_BattleUIParent;
+    [Header("勢力名UIの親")]
+    [SerializeField] private Transform m_CountryUIParent;
 
     /// <summary>
     /// ステートのリスト
@@ -47,17 +46,23 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     /// </summary>
     public Dictionary<BattlePair, WorldSpaceUI_Battle> BattleUIDict { get; private set; } = new Dictionary<BattlePair, WorldSpaceUI_Battle>();
 
-    private Camera m_MainCamera;
+    /// <summary>
+    /// 勢力名UIの辞書型
+    /// </summary>
+    public Dictionary<CountryData, WorldSpaceUI_Country> CountryUIDict { get; private set; } = new Dictionary<CountryData, WorldSpaceUI_Country>();
 
-    private Canvas m_UICanvas;
+    public Camera MainCamera {  get; private set; }
+
+    public Canvas UICanvas { get; private set; }
 
     public Transform StateUIParent => m_StateUIParent;
     public Transform ForceUIParent => m_ForceUIParent;
+    public Transform CountryUIParent => m_CountryUIParent;
 
     private void Start()
     {
-        m_MainCamera = Camera.main;
-        m_UICanvas = GetComponent<Canvas>();    //キャンバス取得
+        MainCamera = Camera.main;
+        UICanvas = GetComponent<Canvas>();    //キャンバス取得
     }
 
     /// <summary>
@@ -69,7 +74,7 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 
         foreach (var state in m_StateList)
         {
-            Vector3 screenPos = m_MainCamera.WorldToScreenPoint(state.MidModelPos);   //カメラから見たステートの位置をキャンバス上の座標に変換
+            Vector3 screenPos = MainCamera.WorldToScreenPoint(state.MidModelPos);   //カメラから見たステートの位置をキャンバス上の座標に変換
 
             WorldSpaceUI_State ui = Instantiate(m_StateUIPrefab, screenPos, Quaternion.identity ,m_StateUIParent);  //UI生成
 
@@ -89,7 +94,7 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         UpdateForceUI();
         UpdateStateUI();
 
-        Debug.Log(BattleUIDict.Count);
+        //Debug.Log(BattleUIDict.Count);
     }
 
     /// <summary>
@@ -100,13 +105,13 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         switch (BattleSystemManager.Instance.CurrentCameraState)    //カメラの状態によって描画距離を切り替える
         {
             case CamaraState.TopDown:
-                m_UICanvas.planeDistance = 20;
+                UICanvas.planeDistance = 20;
                 break;
             case CamaraState.Tactical:
-                m_UICanvas.planeDistance = 10;
+                UICanvas.planeDistance = 10;
                 break;
             case CamaraState.Dramatic:
-                m_UICanvas.planeDistance = 5;
+                UICanvas.planeDistance = 5;
                 break;
         }
 
@@ -114,13 +119,13 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 
         for (int i = 0; i < m_StateList.Count; i++)
         {
-            Vector3 screenPos = m_MainCamera.WorldToScreenPoint(m_StateList[i].MidModelPos);   //カメラから見たステートの位置をキャンバス上の座標に変換
+            Vector3 screenPos = MainCamera.WorldToScreenPoint(m_StateList[i].MidModelPos);   //カメラから見たステートの位置をキャンバス上の座標に変換
 
             RectTransform stateUiPos = m_StateUIList[i].GetComponent<RectTransform>();
 
             Vector2 localPoint; //キャンバス上のローカル座標
 
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_StateUIParent as RectTransform, screenPos, m_MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_StateUIParent as RectTransform, screenPos, MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
             {
                 stateUiPos.localPosition = localPoint;
                 stateUiPos.localRotation = Quaternion.identity;
@@ -144,13 +149,13 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
                     continue;                   //スルー
                 }
 
-                Vector3 screenPos = m_MainCamera.WorldToScreenPoint(ui.Value.ForceObject.transform.position);   //カメラから見た軍団モデルの位置をキャンバス上の座標に変換　
+                Vector3 screenPos = MainCamera.WorldToScreenPoint(ui.Value.ForceObject.transform.position);   //カメラから見た軍団モデルの位置をキャンバス上の座標に変換　
 
                 RectTransform forceUiPos = ui.Value.GetComponent<RectTransform>();
 
                 Vector2 localPoint; //キャンバス上のローカル座標
 
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ForceUIParent as RectTransform, screenPos, m_MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ForceUIParent as RectTransform, screenPos, MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
                 {
                     if (ui.Key.AttackingState != null)  //攻撃中の軍団を表すUIならば
                     {
@@ -225,7 +230,7 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     /// <param name="enemyForce"></param>
     public void InstantiateBattleUI(ForceGroup playerForce, ForceGroup enemyForce)
     {
-        Debug.Log("戦闘UI生成");
+        //Debug.Log("戦闘UI生成");
 
         WorldSpaceUI_Battle ui = Instantiate(m_BattleUIPrefab, m_BattleUIParent);
         ui.Init(playerForce, enemyForce);
@@ -248,6 +253,17 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// 勢力名UI生成
+    /// </summary>
+    public void InstantiateCountryUI(CountryData country)
+    {
+        WorldSpaceUI_Country ui = Instantiate(m_CountryUIPrefab, m_CountryUIParent);
+        ui.Init(country);
+
+        CountryUIDict[country] = ui;
     }
 
 

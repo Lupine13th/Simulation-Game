@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public enum ForceType
 {
@@ -212,19 +213,43 @@ public class Force
         float ownDamage = 0;
         float enemyDamage = 0;
 
+        float ownSupportDamage = enemyForce.BelongGroup.CalculateSupportDamage();              //x‰‡UŒ‚‚Ìƒ_ƒ[ƒW—Ê
+        float enemySupportDamage = BelongGroup.CalculateSupportDamage(); //x‰‡UŒ‚‚Ìƒ_ƒ[ƒW—Ê
+
         float thisSoldiersCorrection = 1.0f + BelongGroup.AllSoldier / 10000f;
         float enemySoldiersCorrection = 1.0f + enemyForce.BelongGroup.AllSoldier / 10000f;
 
-        if (!WorldUIManager.Instance.BattleUIDict.ContainsKey(new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }) && OwnerCountry == BattleSystemManager.Instance.PlayerCountry) //‚±‚Ì‘g‚İ‡‚í‚¹‚Ìí“¬UI‚ªì‚ç‚ê‚Ä‹‚È‚©‚Á‚½‚ç
+        //‚±‚Ì‘g‚İ‡‚í‚¹‚Ìí“¬UI‚ªì‚ç‚ê‚Ä‹‚È‚©‚Á‚½‚ç
+        if (!WorldUIManager.Instance.BattleUIDict.ContainsKey(new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }) && OwnerCountry == BattleSystemManager.Instance.PlayerCountry) 
         {
             WorldUIManager.Instance.InstantiateBattleUI(BelongGroup, enemyForce.BelongGroup);   //¶¬‚·‚é
+        }
+        else if (WorldUIManager.Instance.BattleUIDict.ContainsKey(new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }))
+        {
+            if (enemySupportDamage != 0)
+            {
+                WorldUIManager.Instance.BattleUIDict[new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }].SetActivePlayerSupportMark(true);
+            }
+            else
+            {
+                WorldUIManager.Instance.BattleUIDict[new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }].SetActivePlayerSupportMark(false);
+            }
+
+            if (ownSupportDamage != 0)
+            {
+                WorldUIManager.Instance.BattleUIDict[new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }].SetActiveEnemySupportMark(true);
+            }
+            else
+            {
+                WorldUIManager.Instance.BattleUIDict[new BattlePair() { PlayerForce = BelongGroup, EnemyForce = enemyForce.BelongGroup }].SetActiveEnemySupportMark(false);
+            }
         }
 
         switch (type)
         {
             case BattleType.Encounter:  //‘˜‹öí(‚¨Œİ‚¢UŒ‚’†)
 
-                ownDamage += enemyForce.AttackPower * enemyForceDice - DefensePower * thisForceDefenceDice;         //‚±‚ÌŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW
+                ownDamage += enemyForce.AttackPower * enemyForceDice - DefensePower * thisForceDefenceDice;         //‚±‚ÌŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW  UŒ‚‘¤UŒ‚—Í~UŒ‚‘¤ƒ_ƒCƒX - –hŒä‘¤–hŒä—Í~–hŒä‘¤ƒ_ƒCƒX
                 enemyDamage += AttackPower * thisForceDice - enemyForce.DefensePower * enemyForceDefenceDice;       //“GŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW
 
                 ownDamage *= enemySoldiersCorrection;   //ŒR—Ê‚É‚æ‚é•â³’l
@@ -246,9 +271,9 @@ public class Force
                 break;
             case BattleType.Offensive:  //U—ªí(‚±‚ÌŒR’c‚ª’““Ô’†‚Ì•”‘à‚ÉUŒ‚’†)
 
-                ownDamage += enemyForce.AttackPower * enemyForceDice - DefensePower * thisForceDefenceDice;     //‚±‚ÌŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW
+                ownDamage += enemyForce.AttackPower * enemyForceDice - DefensePower * thisForceDefenceDice;         //‚±‚ÌŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW
                 enemyDamage += AttackPower * thisForceDice - enemyForce.DefensePower * enemyForceDefenceDice;       //“GŒR’c‚ª‚­‚ç‚¤ƒ_ƒ[ƒW
-                                                                                                                    //
+                                                                                                                    
                 ownDamage *= enemySoldiersCorrection;   //ŒR—Ê‚É‚æ‚é•â³’l
                 enemyDamage *= thisSoldiersCorrection;  //ŒR—Ê‚É‚æ‚é•â³’l
 
@@ -268,8 +293,8 @@ public class Force
                 break;
         }
 
-        Damaged((int)ownDamage);
-        enemyForce.Damaged((int)enemyDamage);
+        Damaged((int)ownDamage + (int)ownSupportDamage);
+        enemyForce.Damaged((int)enemyDamage + (int)enemySupportDamage);
 
         AddBattleLog((int)ownDamage, (int)enemyDamage);
 
