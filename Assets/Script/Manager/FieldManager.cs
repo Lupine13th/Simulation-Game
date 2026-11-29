@@ -572,6 +572,7 @@ public class FieldManager : SingletonManager<FieldManager>
             else
             {
                 country.AttackingForceGroupDict[state].ThisPlaceForceList.Add(force);   //‚±‚ÌŒR’c‚ğ‘åŒR’c‚É‰Á‚¦‚é
+                country.AttackingForceGroupDict[state].AlignmentForces();
                 country.AttackingForceGroupDict[state].SetAttackState(state);           //UŒ‚ƒXƒe[ƒg‚ğ“o˜^
                 force.SetBelongGroup(country.AttackingForceGroupDict[state]);           //ŒR’c‘¤‚É‘åŒR’cƒ|ƒCƒ“ƒ^‚ğ—^‚¦‚é
             }
@@ -658,6 +659,7 @@ public class FieldManager : SingletonManager<FieldManager>
         else
         {
             country.GuardingForceGroupDict[state].ThisPlaceForceList.Add(force);    //‚±‚ÌŒR’c‚ğ‘åŒR’c‚É‰Á‚¦‚é
+            country.GuardingForceGroupDict[state].AlignmentForces();
             country.GuardingForceGroupDict[state].SetGuarrisonState(state);         //’““ÔƒXƒe[ƒg‚ğ“o˜^
             force.SetBelongGroup(country.GuardingForceGroupDict[state]);            //ŒR’c‘¤‚É‘åŒR’cƒ|ƒCƒ“ƒ^‚ğ—^‚¦‚é
         }

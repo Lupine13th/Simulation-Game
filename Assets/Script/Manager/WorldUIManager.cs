@@ -236,6 +236,8 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         ui.Init(playerForce, enemyForce);
 
         BattleUIDict[new BattlePair() { PlayerForce = playerForce , EnemyForce = enemyForce }] = ui;
+
+        ModelManager.Instance.InstantiateBattleEffect(playerForce, enemyForce); //戦闘エフェクト生成
     }
 
     /// <summary>
@@ -253,6 +255,8 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
                 break;
             }
         }
+
+        ModelManager.Instance.RemoveBattleEffect(group);    //戦闘エフェクト削除
     }
 
     /// <summary>

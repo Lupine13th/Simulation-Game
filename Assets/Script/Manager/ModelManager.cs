@@ -1,7 +1,24 @@
+using System.Collections.Generic;
 using UnityEngine;
+
+
+public struct FrontLine
+{
+    public ForceGroup Force0, Force1;
+}
 
 public class ModelManager : SingletonManager<ModelManager>
 {
+    [Header("戦闘エフェクトのプレファブ")]
+    [SerializeField] private BattleEffectPlayer m_BattleEffectPlayer;
+    [Header("戦闘エフェクトの親")]
+    [SerializeField] private Transform m_BattleEffectParent;
+
+    /// <summary>
+    /// 戦闘エフェクトを管理する辞書型
+    /// </summary>
+    public Dictionary<FrontLine, BattleEffectPlayer> BattleEffectDict { get; private set; } = new Dictionary<FrontLine, BattleEffectPlayer>();
+
     /// <summary>
     /// 駐屯モデル変更
     /// </summary>
@@ -82,6 +99,59 @@ public class ModelManager : SingletonManager<ModelManager>
                     Destroy(country.BattleModelDict[target]);       //モデル削除
                 }
                 break;
+        }
+    }
+
+    /// <summary>
+    /// 戦闘エフェクトを生成(エフェクト自体はプレイヤー関係なく出すため、大軍団の区別は数字で行う)
+    /// </summary>
+    public void InstantiateBattleEffect(ForceGroup force0, ForceGroup force1)
+    {
+        var effectPos = Vector3.zero;   //エフェクトの中央点
+        var borderMidPos0 = Vector3.zero;   //一つ目の国境中央点
+        var borderMidPos1 = Vector3　.zero;   //二つ目の国境中央点
+
+        foreach (var prov in force0.BelongCountry.RelateStateDict[force0.AttackingState]) //攻撃中のステートの関連プロヴィンスを取得して中央値を取得(一つ目)
+        {
+            borderMidPos0 += prov.province.transform.position;
+        }
+        borderMidPos0 /= force0.BelongCountry.RelateStateDict[force0.AttackingState].Count;
+
+        foreach (var prov in force1.BelongCountry.RelateStateDict[force1.AttackingState]) //攻撃中のステートの関連プロヴィンスを取得して中央値を取得(二つ目)
+        {
+            borderMidPos1 += prov.province.transform.position;
+        }
+        borderMidPos1 /= force1.BelongCountry.RelateStateDict[force1.AttackingState].Count;
+
+        effectPos = (borderMidPos0 + borderMidPos1) / 2;    //国境の中央地点を計算
+
+
+        var dir = borderMidPos1 - borderMidPos0;    //差分ベクトル
+
+        var perpRight = new Vector3(dir.z, 0f, -dir.x); //直角方向のベクトルを取得
+
+        float angle = Mathf.Atan2(perpRight.x, perpRight.z) * Mathf.Rad2Deg;    //ベクトルを角度に変換(弧度法)
+
+
+        BattleEffectPlayer player = Instantiate(m_BattleEffectPlayer, effectPos, Quaternion.Euler(0f, angle ,0f), m_BattleEffectParent);    //エフェクト生成
+
+        BattleEffectDict[new FrontLine() { Force0 = force0, Force1 = force1 }] = player;    //辞書型に追加
+    }
+
+    /// <summary>
+    /// 戦闘エフェクト削除
+    /// </summary>
+    /// <param name="force"></param>
+    public void RemoveBattleEffect(ForceGroup force)
+    {
+        foreach (var effect in BattleEffectDict)
+        {
+            if (effect.Key.Force0 == force || effect.Key.Force1 == force)
+            {
+                Destroy(effect.Value.gameObject);
+                BattleEffectDict.Remove(effect.Key);
+                return;
+            }
         }
     }
 }

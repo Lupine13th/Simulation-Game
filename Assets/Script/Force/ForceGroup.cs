@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
+using static UnityEngine.Rendering.DebugUI.Table;
 
 public enum BattleResult
 {
@@ -133,6 +134,9 @@ public class ForceGroup
         {
             return null;
         }
+
+        AlignmentForces();
+
         return ThisPlaceForceList[0];
     }
 
@@ -311,5 +315,41 @@ public class ForceGroup
         }
 
         return lastdamage;
+    }
+
+    /// <summary>
+    /// 前列にいるべきキャラと後列にいるべきキャラの順になるように並び替え
+    /// </summary>
+    public void AlignmentForces()
+    {
+        var frontrowList = new List<Force>();   //歩兵・民兵・騎兵などの前列
+        var backrowList = new List<Force>();    //砲兵・戦車兵などの後列
+
+        foreach (var force in ThisPlaceForceList)
+        {
+            switch (force.ForceType)
+            {
+                case ForceType.Infantry:
+                case ForceType.Militia:
+                case ForceType.Cavalry:
+                    frontrowList.Add(force);
+                    break;
+                case ForceType.Artillery:
+                case ForceType.Tank:
+                    backrowList.Add(force);
+                    break;
+            }
+        }
+
+        ThisPlaceForceList.Clear();
+
+        foreach (var force in frontrowList)
+        {
+            ThisPlaceForceList.Add(force);
+        }
+        foreach (var force in backrowList)
+        {
+            ThisPlaceForceList.Add(force);
+        }
     }
 }
