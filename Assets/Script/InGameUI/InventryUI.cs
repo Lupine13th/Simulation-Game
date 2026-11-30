@@ -9,6 +9,7 @@ public struct InventryUIContainer
     public float resourceRatio;
     public string fund;
     public string resource;
+    public string population;
 }
 
 public class InventryUI : MonoBehaviour
@@ -24,6 +25,9 @@ public class InventryUI : MonoBehaviour
 
     [Header("総資源のテキスト")]
     [SerializeField] private TextMeshProUGUI m_ResourceText;
+
+    [Header("徴兵可能人口のテキスト")]
+    [SerializeField] private TextMeshProUGUI m_PopulationText;
 
     [Header("プレイヤー勢力名のテキスト")]
     [SerializeField] private TextMeshProUGUI m_PlayerCountryNameText;
@@ -45,5 +49,6 @@ public class InventryUI : MonoBehaviour
         m_ResourceBarValue.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, kMaxBarWidth * container.resourceRatio);//資源ゲージを更新
         m_FundText.SetText(container.fund);         //資金テキスト更新
         m_ResourceText.SetText(container.resource); //資源テキスト更新
+        m_PopulationText.SetText(container.population);
     }
 }

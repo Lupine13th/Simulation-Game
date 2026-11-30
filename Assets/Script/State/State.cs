@@ -121,7 +121,7 @@ public class State : MonoBehaviour
 
         Yield = Random.Range(50, 300) * 10;         //資源を0～3000に
         Income = Random.Range(50, 300) * 10;        //収入を0～3000に
-        Population = Random.Range(10000, 100000);   //人口を10000～100000に
+        Population = Random.Range(10000, 50000);   //人口を10000～50000に
         Ration = Random.Range(1000, 10000);         //糧食を1000～10000に
 
         //===========ステートの種類を設定===========
@@ -312,8 +312,15 @@ public class State : MonoBehaviour
 
         country.AddStateGetCount();     //最大ステート領有数を更新
 
-        SetStateColor(OwnedCountry.CountryColor);
+        country.AddStatePopulation(Population); //人口追加
 
+        if (country == BattleSystemManager.Instance.PlayerCountry)
+        {
+            country.SetInventryUI();
+        }
+
+        SetStateColor(OwnedCountry.CountryColor);
+            
         if (lateCountry != null)        //空ステートを占領した時に不具合が出ないように
         {
             var states = FieldManager.Instance.GetOwnedStateList(lateCountry);
@@ -325,6 +332,8 @@ public class State : MonoBehaviour
             }
             else
             {
+                lateCountry.RemoveStatePopulation(Population);
+
                 if (lateCountry.GuardingForceGroupDict.ContainsKey(this))   //占領が完了したステートに敵の駐屯軍がいれば
                 {
                     foreach (var force in lateCountry.GuardingForceGroupDict[this].ThisPlaceForceList)

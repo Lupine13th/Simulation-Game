@@ -52,6 +52,16 @@ public class CountryData
     public int AllResource { get; private set; }
 
     /// <summary>
+    /// 最大総資源
+    /// </summary>
+    public int MaxPopulation { get; private set; }
+
+    /// <summary>
+    /// 現在の総資源
+    /// </summary>
+    public int Population { get; private set; }
+
+    /// <summary>
     /// 合計死傷者数
     /// </summary>
     public int DeathCount { get; private set; }
@@ -324,6 +334,7 @@ public class CountryData
 
         Fund -= data.FundCost * data.Soldiers;          //資金消費
         Resource -= data.ResourceCost * data.Soldiers;  //資源消費
+        Population -= data.Soldiers;                    //人口消費
 
         if (OwnedPlayerData.IsPlayer)   //プレイヤーの時だけ
         {
@@ -572,6 +583,7 @@ public class CountryData
         container.resourceRatio = (float)Resource / (float)MaxResource;
         container.fund = Fund + "/" + MaxFund;
         container.resource = Resource + "/" + MaxResource;
+        container.population = Population.ToString();
 
         BattleSystemManager.Instance.InventryUI.SetUI(container);   //UIに反映
     }
@@ -742,6 +754,29 @@ public class CountryData
         foreach (var force in ForceList)
         {
             AllSoldiers += force.Soldiers;
+        }
+    }
+
+    /// <summary>
+    /// 人口を追加
+    /// </summary>
+    public void AddStatePopulation(int pop)
+    {
+        MaxPopulation += pop;
+        Population += pop;
+    }
+
+    /// <summary>
+    /// 人口を減少
+    /// </summary>
+    public void RemoveStatePopulation(int pop)
+    {
+        MaxPopulation -= pop;
+        Population -= pop;
+
+        if (Population < 0)
+        {
+            Population = 0;
         }
     }
 

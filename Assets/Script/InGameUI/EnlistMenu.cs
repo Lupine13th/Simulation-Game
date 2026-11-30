@@ -50,6 +50,10 @@ public class EnlistMenu : TacticalMenu
     [SerializeField] private TextMeshProUGUI m_NeedFundText;
     [Header("必要資源量テキスト")]
     [SerializeField] private TextMeshProUGUI m_NeedResourceText;
+    [Header("残り資金量テキスト")]
+    [SerializeField] private TextMeshProUGUI m_RestFundText;
+    [Header("残り資源量テキスト")]
+    [SerializeField] private TextMeshProUGUI m_RestResourceText;
     [Header("警告テキスト")]
     [SerializeField] private TextMeshProUGUI m_WarningText;
     [Header("警告ポップアップ")]
@@ -137,6 +141,8 @@ public class EnlistMenu : TacticalMenu
                 m_ForcesTypeText.SetText("戦車兵");
                 break;
         }
+
+        UpdateSliderAndInputText(0);
 
         NewForcesData = BattleSystemManager.Instance.SetEnlistData(type);   //軍団データ更新
 
@@ -259,9 +265,41 @@ public class EnlistMenu : TacticalMenu
     {
         m_IsUpdating = true;
 
+        var country = BattleSystemManager.Instance.PlayerCountry;
+        var fundDif = country.Fund - (int)value * NewForcesData.FundCost;
+        var resourceDif = country.Resource - (int)value * NewForcesData.ResourceCost;
+
+        if (fundDif >= 0)
+        {
+            m_RestFundText.color = Color.darkGreen;
+        }
+        else
+        {
+            m_RestFundText.color = Color.red;
+        }
+
+        if (resourceDif >= 0)
+        {
+            m_RestResourceText.color = Color.darkGreen;
+        }
+        else
+        {
+            m_RestResourceText.color = Color.red;
+        }
+
+        if (NewForcesData.MaxSoldiers != 0)
+        {
+            m_SoldierSlider.value = value / NewForcesData.MaxSoldiers;
+        }
+        else
+        {
+            m_SoldierSlider.value = 0;
+        }
         m_SoldierValueInput.text = ((int)value).ToString(); //兵数テキスト変更
         m_NeedFundText.SetText(((int)value * NewForcesData.FundCost).ToString());          //必要資金テキスト変更
         m_NeedResourceText.SetText(((int)value * NewForcesData.ResourceCost).ToString());  //必要資源テキスト変更
+        m_RestFundText.SetText("残り" + fundDif.ToString());
+        m_RestResourceText.SetText("残り" + resourceDif.ToString());
 
         m_IsUpdating = false;
     }
@@ -307,6 +345,40 @@ public class EnlistMenu : TacticalMenu
             {
                 m_SelectTypeShadowList[i].SetActive(false);
             }
+        }
+    }
+
+    /// <summary>
+    /// 現在の資源、資金、人口で徴兵できる限界値に兵数を合わせる
+    /// </summary>
+    public void AllValue()
+    {
+        var country = BattleSystemManager.Instance.PlayerCountry;
+        float fundLimit = 0;
+        float resourceLimit = 0;
+        if (NewForcesData.FundCost != 0)
+        {
+            fundLimit = country.Fund / NewForcesData.FundCost;              //資金による徴兵可能人口
+        }
+        if (NewForcesData.ResourceCost != 0)
+        {
+            resourceLimit = country.Resource / NewForcesData.ResourceCost;  //資源による徴兵可能人口
+        }
+        
+        var popLimit = country.Population;                                  //人口による徴兵可能人口
+
+        var list = new List<float>() { fundLimit, resourceLimit, popLimit };
+        list.Sort();    //小さい順に並び替え
+
+        if (list[0] < 1000) //最小値が1000以下なら
+        {
+            UpdateSliderAndInputText((int)list[0]); //その値に
+            return;
+        }
+        else
+        {
+            UpdateSliderAndInputText(NewForcesData.MaxSoldiers); //Maxの1000に
+            return;
         }
     }
 }
