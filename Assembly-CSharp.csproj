@@ -65,12 +65,14 @@
     <Compile Include="Assets\Script\InGameUI\BuildingMenu.cs" />
     <Compile Include="Assets\Script\Manager\NotificationManager.cs" />
     <Compile Include="Assets\_Creepy_Cat\3D Games Effects Pack Free\Example_02\InstanceExample.cs" />
+    <Compile Include="Assets\Script\Manager\TutorialManager.cs" />
     <Compile Include="Assets\Script\InGameUI\InventryUI.cs" />
     <Compile Include="Assets\Script\Manager\AudioManager.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\NotificationUI.cs" />
     <Compile Include="Assets\Script\InGameUI\Popup\Popup.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\TakeAttackNotificationUI.cs" />
     <Compile Include="Assets\UniGif\UniGifConst.cs" />
+    <Compile Include="Assets\Script\InGameUI\LoadingCanvas.cs" />
     <Compile Include="Assets\Script\State\Province.cs" />
     <Compile Include="Assets\Script\InGameUI\DiplomacyMenu.cs" />
     <Compile Include="Assets\UniGif\Example\Script\Utility\UniGifImageAspectController.cs" />
@@ -82,6 +84,7 @@
     <Compile Include="Assets\Script\InGameUI\CountryMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\CountryButton.cs" />
     <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_Force.cs" />
+    <Compile Include="Assets\Script\Manager\TitleManager.cs" />
     <Compile Include="Assets\UniGif\UniGifExtension.cs" />
     <Compile Include="Assets\Script\Manager\MousePointerUIManager.cs" />
     <Compile Include="Assets\Script\GameData\PlayerData.cs" />
@@ -97,6 +100,7 @@
     <Compile Include="Assets\Script\State\State.cs" />
     <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_Country.cs" />
     <Compile Include="Assets\Script\InGameUI\ForcesMenu.cs" />
+    <Compile Include="Assets\Script\Manager\GameManager.cs" />
     <Compile Include="Assets\UniGif\Example\Script\UniGifImage.cs" />
     <Compile Include="Assets\Script\Force\Force.cs" />
     <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_State.cs" />

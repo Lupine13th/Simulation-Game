@@ -16,6 +16,8 @@ public class ForceDataUI : MonoBehaviour
     [SerializeField] private List<TextMeshProUGUI> m_CommanderPowerTextList;
     [SerializeField] private Image m_CountryFlagImage;
     [SerializeField] private Image m_CommanderPortraitImage;
+    [Header("選択/解除時のマーク")]
+    [SerializeField] private Image m_CheckMarkImage;
     [SerializeField] private GameObject Buttons;
     [Header("兵数のゲージ")]
     [SerializeField] private Image m_SoldiersGage;
@@ -23,6 +25,8 @@ public class ForceDataUI : MonoBehaviour
     [SerializeField] private Image m_MoraleGage;
 
     public Force ForceData { get; private set; }
+
+    public bool IsSelecting { get; private set; } = false;
 
     private const float kMaxGageWidth = 275.0f;
 
@@ -95,8 +99,10 @@ public class ForceDataUI : MonoBehaviour
     /// </summary>
     public void PlaceForce()
     {
+        BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().AllForceUiSelectingDefuse();  //選択中UIを削除
+        SelectingOn();
         FieldManager.Instance.GetBorderAndStateData(BattleSystemManager.Instance.PlayerCountry);    //国境と自ステートをハイライト
-        BattleSystemManager.Instance.OpenOrderMenu(ForceData);                                      //命令メニュー出現＆Manager内での編集ステートを変更
+        BattleSystemManager.Instance.OpenOrderMenu(new List<Force>() { ForceData });                //命令メニュー出現＆Manager内での編集ステートを変更
     }
 
     public void RefreshPositionName()
@@ -117,5 +123,39 @@ public class ForceDataUI : MonoBehaviour
     {
         ForceData.SetLinkedUI(null);
         ForceData = null;
+    }
+
+    /// <summary>
+    /// -----ボタン用-----この軍団の選択状態を切り替え
+    /// </summary>
+    public void ChangeSelecting()
+    {
+        switch (IsSelecting)
+        {
+            case false:
+                SelectingOn();
+                break;
+            case true:
+                SelectingOff();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 選択中状態にする
+    /// </summary>
+    public void SelectingOn()
+    {
+        IsSelecting = true;
+        m_CheckMarkImage.gameObject.SetActive(true);
+    }
+
+    /// <summary>
+    /// 非選択状態にする
+    /// </summary>
+    public void SelectingOff()
+    {
+        IsSelecting = false;
+        m_CheckMarkImage.gameObject.SetActive(false);
     }
 }

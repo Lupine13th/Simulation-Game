@@ -75,7 +75,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public TimeCounterUI TimeCounterUI => m_TimeCounterUI;
 
     public State SelectingState { get; private set; }
-    public Force CurrentEditingForce { get; private set; }
+    public List<Force> CurrentEditingForceList { get; private set; } = new List<Force>();
     public CountryData SelectingCountry { get; private set; }
     public CountryData PlayerCountry { get; private set; }
     public MenuType MenuStatus { get; private set; } = MenuType.None;
@@ -139,7 +139,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     {
         if (Input.GetKeyDown(KeyCode.F1))
         {
-            SceneManager.LoadScene("SampleScene");
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         if (Input.GetKeyDown(KeyCode.P))
@@ -238,7 +238,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             }
         }
 
-        if (CurrentEditState == EditState.Force && CurrentEditingForce != null) //軍隊配置の編集モードかつ編集する部隊を選択済みのとき
+        if (CurrentEditState == EditState.Force && CurrentEditingForceList != null) //軍隊配置の編集モードかつ編集する部隊を選択済みのとき
         {
             CheckMouseOverOnBorder();
 
@@ -380,11 +380,17 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                 {
                     if (state.Value[0].type == ForcePositionType.Border)    //クリックしたのが国境ハイライトだった場合
                     {
-                        FieldManager.Instance.SetForceOnBorder(CurrentSelectingStateBorder, CurrentEditingForce);  //現在ハイライト中のステートに軍団を配置
+                        foreach (var force in CurrentEditingForceList)
+                        {
+                            FieldManager.Instance.SetForceOnBorder(CurrentSelectingStateBorder, force);  //現在ハイライト中のステートに軍団を配置
+                        }
                     }
                     if (state.Value[0].type == ForcePositionType.Guarrison)    //クリックしたのが駐屯ハイライトだった場合
                     {
-                        FieldManager.Instance.SetForceOnState(CurrentSelectingStateBorder, CurrentEditingForce);  //現在ハイライト中のステートに軍団を配置
+                        foreach (var force in CurrentEditingForceList)
+                        {
+                            FieldManager.Instance.SetForceOnState(CurrentSelectingStateBorder, force);  //現在ハイライト中のステートに軍団を配置
+                        }
                     }
                 }
             }
@@ -519,21 +525,36 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         ChangeOwnedAllStateColor(SelectingCountry, FieldManager.Instance.StateColorDict[StateColorType.Selecting]);
     }
 
-    public void OpenForcesMenu()
+    /// <summary>
+    /// 軍団ワールドUI側から軍団メニューを開きたい時に呼ぶメソッド
+    /// </summary>
+    /// <param name="group"></param>
+    public void OpenForcesMenuFromUI(ForceGroup group)
     {
-        if (SelectingCountry != PlayerCountry) return;  //プレイヤー国家だった場合のみ展開可能
+        if (SelectingState == null)
+        {
+            SelectingState = FieldManager.Instance.StateList[PlayerCountry.CapitalStateID];
+            SelectingCountry = PlayerCountry;
+        }
 
         OpenTacticalMenu();  //戦術メニューオープン
         ResetAllMenu();
         MenuDict[MenuType.Forces].gameObject.SetActive(true);
 
-        if (SelectingCountry != null)
+        if (MenuDict[MenuType.Forces] is ForcesMenu menu)
+        {
+            menu.GetDataFromWorlldUI(group);
+        }
+
+        MenuDict[MenuType.Forces].Init();
+
+        /*if (SelectingCountry != null)
         {
             MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().UpdateForceUI(SelectingCountry);   //戦術メニューテキスト入力
             MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().CloseEnlistMenu();   //徴兵メニュークローズ
-        }
+        }*/
 
-        SetLabel(2);
+        SetLabel(1);
     }
 
     public void OpenDiplomacyMenu()
@@ -682,9 +703,9 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// 軍団の配置切り替えモードへ移行
     /// </summary>
     /// <param name="force"></param>
-    public void OpenOrderMenu(Force force)
+    public void OpenOrderMenu(List<Force> force)
     {
-        CurrentEditingForce = force;
+        CurrentEditingForceList = force;
         CurrentEditState = EditState.Force;
         MenuDict[MenuType.Order].gameObject.SetActive(true);        //命令メニュー展開
         MenuDict[MenuType.Order].GetComponent<OrderMenu>().Init();  //命令メニューのUI配置
@@ -695,7 +716,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// </summary>
     public void CloseOrderMenu()
     {
-        CurrentEditingForce = null;
+        CurrentEditingForceList = null;
         CurrentEditState = EditState.None;
         MenuDict[MenuType.Order].gameObject.SetActive(false);        //命令メニュー消去
     }

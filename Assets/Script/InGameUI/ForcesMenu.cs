@@ -1,17 +1,26 @@
-using NUnit.Framework;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Xml.Schema;
+using TMPro;
 using UnityEngine;
 
 public class ForcesMenu : TacticalMenu
 {
     [SerializeField] private Transform m_ListContent;
+    [SerializeField] private TextMeshProUGUI m_MultipleSelectButtonText;
     [SerializeField] private ForceDataUI m_ForcePrehab;
     [SerializeField] private EnlistMenu m_EnlistMenu;
 
     public List<ForceDataUI> ForceUIList { get; private set; } = new List<ForceDataUI>();
 
-    private bool m_EditingForce = false;
+    /// <summary>
+    /// ワールド軍団UIを押して展開したときのトリガー
+    /// </summary>
+    public bool FromWorldUiTrigger { get; private set; } = false;
+
+    /// <summary>
+    /// ワールド軍団UIから取得するデータ
+    /// </summary>
+    public List<Force> FromWorldUiDataList { get; private set; } = new List<Force>();
 
     public override void Init()
     {
@@ -21,6 +30,19 @@ public class ForcesMenu : TacticalMenu
         CloseEnlistMenu();                                              //徴兵メニューを閉じる
         BattleSystemManager.Instance.ResetOwnedAllStateColor(BattleSystemManager.Instance.SelectingCountry);                        //ステート色を一旦リセット
         BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
+
+        if (FromWorldUiTrigger)
+        {
+            FromWorldUiTrigger = false;
+
+            foreach (var ui in ForceUIList)
+            {
+                if (FromWorldUiDataList.Contains(ui.ForceData))
+                {
+                    ui.SelectingOn();
+                }
+            }
+        }
     }
 
     private void LateUpdate()
@@ -41,8 +63,6 @@ public class ForcesMenu : TacticalMenu
             currentForceObj.RefreshPositionName();
             ForceUIList.Add(currentForceObj);
         }
-
-        m_EditingForce = false;
     }
 
     /// <summary>
@@ -51,12 +71,17 @@ public class ForcesMenu : TacticalMenu
     public void RefreshForceMenu()
     {
         var garbageList = new List<ForceDataUI>();
+        int selectCount = 0;
 
         foreach (var forceUi in ForceUIList)
         {
             if (forceUi.ForceData != null)
             {
                 forceUi.UpdateUI();  //情報更新
+                if (forceUi.IsSelecting)
+                {
+                    selectCount++;
+                }
             }
             else
             {
@@ -64,11 +89,32 @@ public class ForcesMenu : TacticalMenu
             }
         }
 
+        m_MultipleSelectButtonText.SetText("現在選択中の軍団(" + selectCount.ToString() + ")を配置換え");
+
         for (int i = 0; i < garbageList.Count; i++)
         {
             Destroy(garbageList[i].gameObject);     //オブジェクト削除
             ForceUIList.Remove(garbageList[i]);   //ゴミ箱の中を処理
         }
+    }
+
+    /// <summary>
+    /// -----ボタン用-----選択中の軍団全ての配置を変える命令メニューを展開する
+    /// </summary>
+    public void OpenOrderMenuInMultipleButton()
+    {
+        var list = new List<Force>();       //選択中の軍団リスト
+
+        foreach (var ui in ForceUIList)
+        {
+            if (ui.IsSelecting)             //選択中なら
+            {
+                list.Add(ui.ForceData);     //リストに追加
+            }
+        }
+
+        FieldManager.Instance.GetBorderAndStateData(BattleSystemManager.Instance.PlayerCountry);//国境と自ステートをハイライト
+        BattleSystemManager.Instance.OpenOrderMenu(list);                                       //命令メニュー出現＆Manager内での編集ステートを変更
     }
 
     public void OpenEnlistMenu()
@@ -133,20 +179,10 @@ public class ForcesMenu : TacticalMenu
 
         if (on)     //編集モード:オン
         {
-            foreach (var UI in ForceUIList)
-            {
-                UI.GetComponent<ForceDataUI>().OpenEditButton();                //編集ボタン出現
-            }
-
             bsManager.ChangeEditingState(EditState.Force);   //編集モードに移行
         }
         else if (!on)  //編集モード:オフ
         {
-            foreach (var UI in ForceUIList)
-            {
-                UI.GetComponent<ForceDataUI>().CloseEditButton();               //編集ボタン消去
-            }
-
             bsManager.MenuDict[MenuType.Order].GetComponent<OrderMenu>().ClearButtonList();  //命令ボタンを全消去
             bsManager.CloseOrderMenu();                      //命令メニュー消去
 
@@ -177,4 +213,32 @@ public class ForcesMenu : TacticalMenu
 
         InstanciateForceDataUI(country);
     }
+
+    /// <summary>
+    /// 全ての軍団の選択状態を解除
+    /// </summary>
+    public void AllForceUiSelectingDefuse()
+    {
+        foreach (var ui in ForceUIList)
+        {
+            ui.SelectingOff();
+        }
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="group"></param>
+    public void GetDataFromWorlldUI(ForceGroup group)
+    {
+        FromWorldUiTrigger = true;
+
+        FromWorldUiDataList.Clear();
+
+        foreach (var ui in group.ThisPlaceForceList)
+        {
+            FromWorldUiDataList.Add(ui);
+        }
+    }
+
 }

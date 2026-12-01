@@ -23,10 +23,16 @@ public class OrderUI : MonoBehaviour
             default:
                 break;
             case ForcePositionType.Border:
-                FieldManager.Instance.SetForceOnBorder(TargetState, BattleSystemManager.Instance.CurrentEditingForce);
+                foreach (var force in BattleSystemManager.Instance.CurrentEditingForceList)
+                {
+                    FieldManager.Instance.SetForceOnBorder(TargetState, force);
+                }
                 break;
             case ForcePositionType.Guarrison:
-                FieldManager.Instance.SetForceOnState(TargetState, BattleSystemManager.Instance.CurrentEditingForce);
+                foreach (var force in BattleSystemManager.Instance.CurrentEditingForceList)
+                {
+                    FieldManager.Instance.SetForceOnState(TargetState, force);
+                }
                 break;
         }
     }

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: a5466a3993fb50849888df8ddde75e92
   m_currentHash:
     serializedVersion: 2
-    Hash: 5167a5ad5550b3c44393cadc27bbbf82
+    Hash: 00000000000000000000000000000000
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_CatalogRequestsTimeout: 0
@@ -63,6 +63,7 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 22eccd5d92db0e547898de0eea462e4e, type: 2}
   - {fileID: 11400000, guid: 39e354067eaa4f845a42abc8b27a20f9, type: 2}
+  - {fileID: 11400000, guid: c0cca7087401ad44695450cad1175ac6, type: 2}
   - {fileID: 11400000, guid: 36dd409cbc8703844a9f796fbf7ba483, type: 2}
   - {fileID: 11400000, guid: dab2c6b67513593488054832b8e9fce0, type: 2}
   - {fileID: 11400000, guid: fd0d0790ade89e042b7b295913631a24, type: 2}
@@ -105,6 +106,7 @@ MonoBehaviour:
   m_LabelTable:
     m_LabelNames:
     - default
+    - Loading
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 968adffada9c9be4ea3577c0ead68dff, type: 2}

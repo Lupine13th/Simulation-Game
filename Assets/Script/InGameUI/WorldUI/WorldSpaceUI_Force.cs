@@ -196,4 +196,12 @@ public class WorldSpaceUI_Force : MonoBehaviour
                 break;
         }
     }
+
+    public void OpenForceMenuFromButton()
+    {
+        if (ForceData.BelongCountry == BattleSystemManager.Instance.PlayerCountry)
+        {
+            BattleSystemManager.Instance.OpenForcesMenuFromUI(ForceData);
+        }
+    }
 }

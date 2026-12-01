@@ -75,6 +75,11 @@ public class AddressableManager : SingletonManager<AddressableManager>
         {BGMType.Main_War, "WarBGM"},
     };
 
+    private void Start()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
+
     public void ParseCsvIdeologyType(string csv, Dictionary<LIdeology, List<string>> ideologyTextList)   //CSVデータを行ごとに並び替え(引数２は状況に応じて変わるため必要)
     {
         using (StringReader reader = new StringReader(csv))

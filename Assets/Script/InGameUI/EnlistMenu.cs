@@ -301,6 +301,8 @@ public class EnlistMenu : TacticalMenu
         m_RestFundText.SetText("Žc‚è" + fundDif.ToString());
         m_RestResourceText.SetText("Žc‚è" + resourceDif.ToString());
 
+        SoldierValue = value;
+
         m_IsUpdating = false;
     }
 

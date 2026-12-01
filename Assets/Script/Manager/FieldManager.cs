@@ -80,6 +80,8 @@ public class FieldManager : SingletonManager<FieldManager>
 
     [Header("生成される勢力数(調整用)")]
     [SerializeField] private int m_CountryCount;
+    [Header("チュートリアルモード(調整用)")]
+    [SerializeField] private bool m_TutorialMode = false;
 
     public List<State> StateList => m_StateList;
 
@@ -156,12 +158,35 @@ public class FieldManager : SingletonManager<FieldManager>
 
         m_StateList.Add(currentState);
 
-        for (int i = 1; i < m_StateCount; i++)
+        if (!m_TutorialMode)
+        {
+            for (int i = 1; i < m_StateCount; i++)
+            {
+                CheckOutSideProvince();
+
+                int random = UnityEngine.Random.Range(0, OutSideProvinceDict.Count);    //ランダム数を出す
+                stateBasePosition = OutSideProvinceDict.ElementAt(random).Value.transform.position; //インデックスからランダムで取得
+                currentState = Instantiate(m_StatePrefab, stateBasePosition, Quaternion.identity, m_Continent);  //周りのステートを生成
+                await currentState.Init();
+                await currentState.SetStateData(AddressableManager.Instance.GetRandomStateData(instancedId, StateDataDict)); //ステートデータを入力
+
+                m_StateList.Add(currentState);
+            }
+        }
+        else
         {
             CheckOutSideProvince();
 
-            int random = UnityEngine.Random.Range(0, OutSideProvinceDict.Count);    //ランダム数を出す
-            stateBasePosition = OutSideProvinceDict.ElementAt(random).Value.transform.position; //インデックスからランダムで取得
+            int count = 0;    //チュートリアル時はベースとするプロヴィンスを固定しどっちの勢力もStateList[0]を中心とするようにする
+            stateBasePosition = OutSideProvinceDict.ElementAt(count).Value.transform.position; //インデックスからランダムで取得
+            currentState = Instantiate(m_StatePrefab, stateBasePosition, Quaternion.identity, m_Continent);  //周りのステートを生成
+            await currentState.Init();
+            await currentState.SetStateData(AddressableManager.Instance.GetRandomStateData(instancedId, StateDataDict)); //ステートデータを入力
+
+            m_StateList.Add(currentState);
+
+            count = 7;
+            stateBasePosition = OutSideProvinceDict.ElementAt(count).Value.transform.position; //インデックスからランダムで取得
             currentState = Instantiate(m_StatePrefab, stateBasePosition, Quaternion.identity, m_Continent);  //周りのステートを生成
             await currentState.Init();
             await currentState.SetStateData(AddressableManager.Instance.GetRandomStateData(instancedId, StateDataDict)); //ステートデータを入力
@@ -200,8 +225,16 @@ public class FieldManager : SingletonManager<FieldManager>
             int randomIndex = UnityEngine.Random.Range(0, emptyStateIDList.Count);
             int randomEmptyStateID = emptyStateIDList[randomIndex];
 
-            m_StateList[randomEmptyStateID].SetOwner(country);  //そのステートに国家を割り当て
-            country.SetCapital(randomEmptyStateID);             //国家の首都を割り当て
+            if (!m_TutorialMode)
+            {
+                m_StateList[randomEmptyStateID].SetOwner(country);  //そのステートに国家を割り当て
+                country.SetCapital(randomEmptyStateID);             //国家の首都を割り当て
+            }
+            else                                        //チュートリアル時
+            {
+                m_StateList[i + 1].SetOwner(country);   //ど真ん中のステートだけ空くように
+                country.SetCapital(i + 1);              //国家の首都を割り当て
+            }
 
             PlayerData playerData = Instantiate(m_PlayerDataPrefab, m_PlayerDataListParent);    //プレイヤー生成
 
@@ -237,6 +270,8 @@ public class FieldManager : SingletonManager<FieldManager>
         WorldUIManager.Instance.Init();
 
         BattleSystemManager.Instance.TimeCounterUI.UpdateGage(FieldTime[TimeType.Hour]);    //タイマーのゲージを更新
+
+        GameManager.Instance.ChangeLoadingCanvas(false);    //ローディングキャンバス削除
     }
 
     void Update()
@@ -581,7 +616,8 @@ public class FieldManager : SingletonManager<FieldManager>
 
         if (BattleSystemManager.Instance.PlayerCountry == force.OwnerCountry)   //プレイヤー国家なら
         {
-            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().ChangeEditMenu(false); //メニューを閉じる
+            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().ChangeEditMenu(false);        //メニューを閉じる
+            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().AllForceUiSelectingDefuse();  //メニューを閉じる
         }
 
         WorldUIManager.Instance.UpdateForceUI();    //軍団情報更新
@@ -669,7 +705,8 @@ public class FieldManager : SingletonManager<FieldManager>
 
         if (BattleSystemManager.Instance.PlayerCountry == force.OwnerCountry)
         {
-            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().ChangeEditMenu(false); //メニューを閉じる
+            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().ChangeEditMenu(false);        //メニューを閉じる
+            BattleSystemManager.Instance.MenuDict[MenuType.Forces].GetComponent<ForcesMenu>().AllForceUiSelectingDefuse();  //メニューを閉じる
         }
 
         WorldUIManager.Instance.UpdateForceUI();    //軍団情報更新
