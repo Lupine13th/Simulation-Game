@@ -197,6 +197,11 @@ public class PlayerData : MonoBehaviour
                     force.Soldiers = soldiers;                  //兵数セット
                     force.OwnerCountry = CountryData;    //所有勢力をセット
 
+                    if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+                    {
+                        force.Culture = BattleSystemManager.Instance.CultureDataDict[CountryData.MainCountryCulture]; //主要民族の兵士のみ
+                    }
+
                     CountryData.Enlist(force);
                 }
                 break;

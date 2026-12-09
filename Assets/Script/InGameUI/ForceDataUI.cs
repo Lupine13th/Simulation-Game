@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +22,13 @@ public class ForceDataUI : MonoBehaviour
     [SerializeField] private Image m_SoldiersGage;
     [Header("士気のゲージ")]
     [SerializeField] private Image m_MoraleGage;
+    [Header("兵種のイメージ")]
+    [SerializeField] private Image m_SoldierTypeImage;
+    [Header("ここ以下はハードコア用")]
+    [Header("特性のテキストのリスト")]
+    [SerializeField] private List<TextMeshProUGUI> m_BuffTextList = new List<TextMeshProUGUI>();
+    [Header("兵士民族のイメージ")]
+    [SerializeField] private Image m_SoldierCultureImage;
 
     public Force ForceData { get; private set; }
 
@@ -51,7 +57,7 @@ public class ForceDataUI : MonoBehaviour
                     m_CommanderPowerTextList[i].SetText(force.Commander.Attack.ToString());
                     break;
                 case 1:
-                    m_CommanderPowerTextList[i].SetText(force.Commander.Defence.ToString());
+                    m_CommanderPowerTextList[i].SetText(force.Commander.Defense.ToString());
                     break;
                 case 2:
                     m_CommanderPowerTextList[i].SetText(force.Commander.Logitics.ToString());
@@ -73,15 +79,22 @@ public class ForceDataUI : MonoBehaviour
     /// </summary>
     public void UpdateUI()
     {
-        m_ForceNameText.SetText(ForceData.ForcesName);
-        m_SoldiersText.SetText(ForceData.Soldiers + "/" + ForceData.MaxSoldiers);
-        m_MoraleText.SetText(ForceData.Morale + "/" + ForceData.MaxMorale);
-        m_AttackText.SetText(ForceData.AttackPower.ToString());
-        m_DefenseText.SetText(ForceData.DefensePower.ToString());
-        m_CountryFlagImage.sprite = ForceData.OwnerCountry.CountryFlag;
+        m_ForceNameText.SetText(ForceData.ForcesName);                              //軍団名テキスト
+        m_SoldiersText.SetText(ForceData.Soldiers + "/" + ForceData.MaxSoldiers);   //兵数テキスト
+        m_MoraleText.SetText(ForceData.Morale + "/" + ForceData.MaxMorale);         //士気テキスト
+        m_AttackText.SetText(ForceData.AttackPower.ToString());                     //攻撃力テキスト
+        m_DefenseText.SetText(ForceData.DefensePower.ToString());                   //防御力テキスト
+        m_CountryFlagImage.sprite = ForceData.OwnerCountry.CountryFlag;             //国旗イメージ
+        m_SoldierTypeImage.sprite = BattleSystemManager.Instance.SoldierTypeMarkList[(int)ForceData.ForceType]; //兵科イメージ
 
         m_SoldiersGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Soldiers / (float)ForceData.MaxSoldiers) * kMaxGageWidth);
         m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Morale / (float)ForceData.MaxMorale) * kMaxGageWidth);
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            SetBuffText();
+            m_SoldierCultureImage.sprite = ForceData.SoldiersCulture.mark;
+        }
     }
 
     public void OpenEditButton()
@@ -157,5 +170,17 @@ public class ForceDataUI : MonoBehaviour
     {
         IsSelecting = false;
         m_CheckMarkImage.gameObject.SetActive(false);
+    }
+
+    //----------以下ハードコア用メソッド----------
+
+    /// <summary>
+    /// 特性リストにバフ・デバフを入力する
+    /// </summary>
+    public void SetBuffText()
+    {
+        m_BuffTextList[0].SetText(ForceData.Commander.OwnCharacteristic.buff.valueInfo);    //指揮官特性
+        m_BuffTextList[1].SetText(ForceData.Commander.OwnCulture.comBuff.valueInfo);        //指揮官民族特性
+        m_BuffTextList[2].SetText(ForceData.SoldiersCulture.comBuff.valueInfo);   //民族特性
     }
 }

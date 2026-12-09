@@ -1,0 +1,7 @@
+﻿特性英名,特性名,効果テキスト(指揮官),効果対象,効果項目,値,率(1がMAX)
+None,なし,なし,None,None,0,0
+InfantryPro,歩兵練達,歩兵攻撃力+30%,Infantry,Attack,0,0.3
+MilitiaPro,民兵練達,民兵攻撃力+30%,Militia,Attack,0,0.3
+ArtilleryPro,砲兵練達,砲兵攻撃力+30%,Artillery,Attack,0,0.3
+CavalryPro,騎兵練達,騎兵攻撃力+30%,Cavalry,Attack,0,0.3
+TankPro,戦車兵練達,戦車兵攻撃力+30%,Tank,Attack,0,0.3

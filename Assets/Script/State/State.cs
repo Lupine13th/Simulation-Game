@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -79,11 +80,9 @@ public class State : MonoBehaviour
 
     public const float kMaxStability = 100.0f;  //このステートの安定度
 
-
-
     public string StateName { get; private set; }
     public string StateNameJP { get; private set; }
-    public string StateCulture { get; private set; }
+    public Culture StateCulture { get; private set; }
     public string StateCultureJP { get; private set; }
     public StateType StateType { get; private set; }
     public string StateTypeJP { get; private set; }
@@ -119,10 +118,10 @@ public class State : MonoBehaviour
     {
         m_StateID = FieldManager.Instance.GetStateList().Count;   //ステートIDを決定
 
-        Yield = Random.Range(50, 300) * 10;         //資源を0～3000に
-        Income = Random.Range(50, 300) * 10;        //収入を0～3000に
-        Population = Random.Range(10000, 50000);   //人口を10000～50000に
-        Ration = Random.Range(1000, 10000);         //糧食を1000～10000に
+        Yield = UnityEngine.Random.Range(50, 300) * 10;         //資源を0～3000に
+        Income = UnityEngine.Random.Range(50, 300) * 10;        //収入を0～3000に
+        Population = UnityEngine.Random.Range(10000, 50000);   //人口を10000～50000に
+        Ration = UnityEngine.Random.Range(1000, 10000);         //糧食を1000～10000に
 
         //===========ステートの種類を設定===========
         StateType = SetStateType();
@@ -246,7 +245,7 @@ public class State : MonoBehaviour
                 break;
         }
 
-        MaxOccupiedValue = (int)(MaxOccupiedValue * Random.Range(0.8f, 1.2f));
+        MaxOccupiedValue = (int)(MaxOccupiedValue * UnityEngine.Random.Range(0.8f, 1.2f));
 
         //============最大占領ポイントを設定End===========
     }
@@ -312,7 +311,7 @@ public class State : MonoBehaviour
 
         country.AddStateGetCount();     //最大ステート領有数を更新
 
-        country.AddStatePopulation(Population); //人口追加
+        country.AddStatePopulation(this); //人口追加
 
         if (country == BattleSystemManager.Instance.PlayerCountry)
         {
@@ -332,7 +331,7 @@ public class State : MonoBehaviour
             }
             else
             {
-                lateCountry.RemoveStatePopulation(Population);
+                lateCountry.RemoveStatePopulation(this);
 
                 if (lateCountry.GuardingForceGroupDict.ContainsKey(this))   //占領が完了したステートに敵の駐屯軍がいれば
                 {
@@ -349,7 +348,10 @@ public class State : MonoBehaviour
     {
         StateName = data.StateName;
         StateNameJP = data.StateNameJP;
-        StateCulture = data.StateCulture;
+        if (Enum.TryParse(data.StateCulture, ignoreCase: true, out Culture result))
+        {
+            StateCulture = result;
+        }
         StateCultureJP = data.StateCultureJP;
 
         CultureMark = await AddressableManager.Instance.LoadSpriteAsync(StateCulture.ToString());

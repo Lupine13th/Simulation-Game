@@ -7,6 +7,20 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
+
+public enum MasterData
+{
+    Ideology,
+    State,
+    FOGoverment,
+    InfantryPreset,
+    ForceStatus,
+    Building,
+    ComCharacteristic,
+    BattleAnalysis,
+    Culture,
+}
+
 public enum StatusDataType
 {
     Type = 0,
@@ -30,6 +44,33 @@ public enum BuildingDataType
     ResourceCost = 4,
 }
 
+public enum CommanderCharacteristicDataType
+{
+    Id,
+    DispName,
+    InfoText,
+    BuffTarget,
+    BuffType,
+    BuffValue,
+    BuffPercent,
+}
+
+public enum CultureDataType
+{
+    Id,
+    DispType,
+    ComInfoText,
+    ComBuffTarget,
+    ComBuffType,
+    ComBuffValue,
+    ComBuffPercent,
+    SolInfoText,
+    SolBuffTarget,
+    SolBuffType,
+    SolBuffValue,
+    SolBuffPercent,
+}
+
 public enum AnimationType
 {
     None,
@@ -50,6 +91,9 @@ public class AddressableManager : SingletonManager<AddressableManager>
         {MasterData.ForceStatus, "ForceStatusMasterData" },
         {MasterData.InfantryPreset, "InfantryPresetMasterData" },
         {MasterData.Building, "BuildingMasterData" },
+        {MasterData.Culture, "CultureStatusMasterData" },
+        {MasterData.ComCharacteristic, "CommanderCharacteristicMasterData" },
+        {MasterData.BattleAnalysis, "BattleAnalysisMasterData" },
     };
 
     public Dictionary<AnimationType, string> AnimationAddress { get; private set; } = new Dictionary<AnimationType, string>()
@@ -249,6 +293,208 @@ public class AddressableManager : SingletonManager<AddressableManager>
                 data.resourceCost = int.Parse(values[(int)BuildingDataType.ResourceCost]);  //資源コストを挿入
 
                 buildingDict[result] = data;  //データを挿入
+            }
+        }
+    }
+
+    ///<summary>
+    ///CSVファイルから指揮官特性を読み取る
+    /// </summary>
+    public void ParseCsvCommanderCharacteristicData(string csv, Dictionary<CommanderCharacteristic, CommanderCharacteristicData> comCharacteristicDict)   //CSVデータを行ごとに並び替え(引数２は状況に応じて変わるため必要)
+    {
+        using (StringReader reader = new StringReader(csv))
+        {
+            string line;
+            bool isHeader = true;
+
+            while ((line = reader.ReadLine()) != null)
+            {
+                if (isHeader)
+                {
+                    isHeader = false;
+                    continue;           //一列目は説明だから無視
+                }
+
+                string[] values = line.Split(",");
+
+                CommanderCharacteristicData data = new CommanderCharacteristicData();
+
+                if (Enum.TryParse(values[(int)CommanderCharacteristicDataType.Id], ignoreCase: true, out CommanderCharacteristic result))   //兵種名が兵種のenumと一致しているか
+                {
+                    data.type = result;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                data.dispName = values[(int)CommanderCharacteristicDataType.DispName];
+
+                data.buff = new BuffData();
+                data.buff.valueInfo = values[(int)CommanderCharacteristicDataType.InfoText];  //指揮官民族バフ内容
+
+                if (Enum.TryParse(values[(int)CommanderCharacteristicDataType.BuffTarget], ignoreCase: true, out ForceType comforcetype))   //兵種がenumと一致しているか
+                {
+                    data.buff.buffTarget = comforcetype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                if (Enum.TryParse(values[(int)CommanderCharacteristicDataType.BuffType], ignoreCase: true, out BuffType combufftype))   //バフの種類がenumと一致しているか
+                {
+                    data.buff.type = combufftype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                data.buff.value = int.Parse(values[(int)CommanderCharacteristicDataType.BuffValue]);      //指揮官バフの整数値
+                data.buff.percent = float.Parse(values[(int)CommanderCharacteristicDataType.BuffPercent]);//指揮官バフの率(1がMAX)
+
+                comCharacteristicDict[result] = data;  //データを挿入
+            }
+        }
+    }
+
+    ///<summary>
+    ///CSVファイルから民族データを読み取る
+    /// </summary>
+    public async Task ParseCsvCultureData(string csv, Dictionary<Culture, CultureData> cultureDict)   //CSVデータを行ごとに並び替え(引数２は状況に応じて変わるため必要)
+    {
+        using (StringReader reader = new StringReader(csv))
+        {
+            string line;
+            bool isHeader = true;
+
+            while ((line = reader.ReadLine()) != null)
+            {
+                if (isHeader)
+                {
+                    isHeader = false;
+                    continue;           //一列目は説明だから無視
+                }
+
+                string[] values = line.Split(",");
+
+                CultureData data = new CultureData();
+
+                if (Enum.TryParse(values[(int)CultureDataType.Id], ignoreCase: true, out Culture cul))   //民族がenumと一致しているか
+                {
+                    data.type = cul;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                data.dispName = values[(int)CultureDataType.DispType];  //民族名
+
+                //--------------------指揮官民族バフ--------------------
+
+                data.comBuff = new BuffData();
+                data.comBuff.valueInfo = values[(int)CultureDataType.ComInfoText];  //指揮官民族バフ内容
+
+                if (Enum.TryParse(values[(int)CultureDataType.ComBuffTarget], ignoreCase: true, out ForceType comforcetype))   //兵種がenumと一致しているか
+                {
+                    data.comBuff.buffTarget = comforcetype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                if (Enum.TryParse(values[(int)CultureDataType.ComBuffType], ignoreCase: true, out BuffType combufftype))   //バフの種類がenumと一致しているか
+                {
+                    data.comBuff.type = combufftype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                data.comBuff.value = int.Parse(values[(int)CultureDataType.ComBuffValue]);      //指揮官バフの整数値
+                data.comBuff.percent = float.Parse(values[(int)CultureDataType.ComBuffPercent]);//指揮官バフの率(1がMAX)
+
+                //--------------------指揮官民族バフEND--------------------
+
+
+                //--------------------兵士民族バフ--------------------
+
+                data.solBuff = new BuffData();
+                data.solBuff.valueInfo = values[(int)CultureDataType.SolInfoText];  //兵士民族バフ内容
+
+                if (Enum.TryParse(values[(int)CultureDataType.SolBuffTarget], ignoreCase: true, out ForceType solforcetype))   //兵種がenumと一致しているか
+                {
+                    data.solBuff.buffTarget = solforcetype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                if (Enum.TryParse(values[(int)CultureDataType.SolBuffType], ignoreCase: true, out BuffType solbufftype))   //バフの種類がenumと一致しているか
+                {
+                    data.solBuff.type = solbufftype;
+                }
+                else
+                {
+                    continue;   //無い場合、次の列へ
+                }
+
+                data.solBuff.value = int.Parse(values[(int)CultureDataType.SolBuffValue]);      //兵士民族バフの整数値
+                data.solBuff.percent = float.Parse(values[(int)CultureDataType.SolBuffPercent]);//兵士民族バフの率(1がMAX)
+
+                //--------------------兵士民族バフEND--------------------
+
+
+                data.mark = await LoadSpriteAsync(values[(int)CultureDataType.Id]);
+
+                cultureDict[cul] = data;  //データを挿入
+            }
+        }
+    }
+
+    ///<summary>
+    ///CSVファイルから戦況分析テキストを読み取る
+    /// </summary>
+    public void ParseCsvBattleAnalysisData(string csv, Dictionary<LogType, LogData> logDict)   //CSVデータを行ごとに並び替え(引数２は状況に応じて変わるため必要)
+    {
+        using (StringReader reader = new StringReader(csv))
+        {
+            string line;
+            bool isHeader = true;
+
+            while ((line = reader.ReadLine()) != null)
+            {
+                if (isHeader)
+                {
+                    isHeader = false;
+                    continue;           //一列目は説明だから無視
+                }
+
+                string[] values = line.Split(",");
+
+                LogData data = new LogData();
+
+                var type = (LogType)int.Parse(values[0]);
+
+                data.priority = int.Parse(values[1]);
+                
+                if (values[2] == "0")
+                {
+                    data.isGood = true;
+                }
+                else
+                {
+                    data.isGood = false;
+                }
+
+                data.text = values[3];
+
+                logDict[type] = data;
             }
         }
     }

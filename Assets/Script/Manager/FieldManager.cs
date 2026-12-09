@@ -23,14 +23,15 @@ public enum TimeType
 
 public enum Culture
 {
-    Volnia,
-    Aurelia,
-    Erden,
-    Kasara,
-    Zarif,
-    Varnadi,
-    Longhua,
-    Manahiri
+    Volnia = 0,
+    Aurelia = 1,
+    Erden = 2,
+    Kasara = 3,
+    Zarif = 4,
+    Varnadi = 5,
+    Longhua = 6,
+    Manahiri = 7,
+    Count
 }
 
 public enum ForcePositionType
@@ -87,11 +88,11 @@ public class FieldManager : SingletonManager<FieldManager>
 
     public List<string> UsedFlagID { get; private set; } = new List<string>(); //そのイデオロギーの国家のカウント
 
-    private List<float> m_UpdateDuration = new List<float>()
+    private Dictionary<SpeedState, float> m_UpdateDurationDict = new Dictionary<SpeedState, float>()
     {
-        0.1f,
-        0.5f,
-        1.0f
+        { SpeedState.High, 0.1f },
+        { SpeedState.Middle, 0.5f },
+        { SpeedState.Slow, 1.0f },
     };
 
 
@@ -131,6 +132,8 @@ public class FieldManager : SingletonManager<FieldManager>
 
     public Dictionary<PlayerData, CountryData> CountryDictPlayerKey { get; private set; } = new Dictionary<PlayerData, CountryData>();
 
+    public SpeedState PlayingSpeed { get; private set; } = SpeedState.Slow;
+
     private float m_Duration = 0;
 
     /// <summary>
@@ -144,6 +147,15 @@ public class FieldManager : SingletonManager<FieldManager>
     async void Start()
     {
         BattleSystemManager.Instance.TimeCounterUI.TimerText.SetText(FieldTime[TimeType.Hour].ToString() + ". " + FieldTime[TimeType.Day].ToString() + ". " + FieldTime[TimeType.Month].ToString() + ". " + FieldTime[TimeType.Year].ToString());
+
+        var csv = await AddressableManager.Instance.LoadCsvTextAsync(AddressableManager.Instance.MasterAddress[MasterData.ComCharacteristic]);
+        AddressableManager.Instance.ParseCsvCommanderCharacteristicData(csv, BattleSystemManager.Instance.ComCharacteristicDict);               //指揮官特性を取得
+
+        csv = await AddressableManager.Instance.LoadCsvTextAsync(AddressableManager.Instance.MasterAddress[MasterData.Culture]);
+        AddressableManager.Instance.ParseCsvCultureData(csv, BattleSystemManager.Instance.CultureDataDict);                                 //文化ステータスを取得
+
+        csv = await AddressableManager.Instance.LoadCsvTextAsync(AddressableManager.Instance.MasterAddress[MasterData.BattleAnalysis]);
+        AddressableManager.Instance.ParseCsvBattleAnalysisData(csv, BattleSystemManager.Instance.BattleAnalysisDict);                                 //戦況分析テキストを取得
 
         //=====================ステート生成フェーズ====================
         List<int> instancedId = new List<int>();
@@ -278,7 +290,7 @@ public class FieldManager : SingletonManager<FieldManager>
     {
         if (IsPlaying)
         {
-            if (m_UpdateDuration[0] > m_Duration)  //再生中
+            if (m_UpdateDurationDict[PlayingSpeed] > m_Duration)  //再生中
             {
                 m_Duration += Time.deltaTime;
             }
@@ -288,6 +300,22 @@ public class FieldManager : SingletonManager<FieldManager>
                 UpdateBattleField();
             }
         }
+    }
+
+    public void ChangePlayingSpeed()
+    {
+        var currentSpeed = (int)PlayingSpeed;   //現在のプレイスピード
+
+        if (currentSpeed + 1 >= (int)SpeedState.Count)  //最速時に押すと
+        {
+            PlayingSpeed = (SpeedState)0;
+        }
+        else
+        {
+            PlayingSpeed = (SpeedState)(currentSpeed + 1);  //それ以外は順に更新
+        }
+
+        BattleSystemManager.Instance.TimeCounterUI.ChangeSpeedText(PlayingSpeed);
     }
 
     public Province GetProvince(int x, int y)
@@ -403,6 +431,12 @@ public class FieldManager : SingletonManager<FieldManager>
         }
 
         WorldUIManager.Instance.UpdateStateUI();    //ステートUI更新
+        WorldUIManager.Instance.UpdateBattleUIOnHour();    //戦闘UI(日毎)更新
+
+        if (BattleSystemManager.Instance.MenuDict[MenuType.BattleInfo] is BattleInfomationWindow menu)
+        {
+            menu.UpdateUI();
+        }
 
         if (FieldTime[TimeType.Hour] >= 24) //24時以降になると
         {

@@ -37,7 +37,7 @@ public class EnlistMenu : TacticalMenu
     [Header("攻撃テキスト")]
     [SerializeField] private TextMeshProUGUI m_AttackText;
     [Header("防御テキスト")]
-    [SerializeField] private TextMeshProUGUI m_DefenceText;
+    [SerializeField] private TextMeshProUGUI m_DefenseText;
     [Header("占領テキスト")]
     [SerializeField] private TextMeshProUGUI m_OccupyText;
     [Header("速度テキスト")]
@@ -65,11 +65,63 @@ public class EnlistMenu : TacticalMenu
     [Header("攻撃ゲージ")]
     [SerializeField] private UnityEngine.UI.Image m_AttackGage;
     [Header("防御ゲージ")]
-    [SerializeField] private UnityEngine.UI.Image m_DefenceGage;
+    [SerializeField] private UnityEngine.UI.Image m_DefenseGage;
     [Header("占領ゲージ")]
     [SerializeField] private UnityEngine.UI.Image m_OccupyGage;
     [Header("速度ゲージ")]
     [SerializeField] private UnityEngine.UI.Image m_SpeedGage;
+
+    [Header("以下ハードコア用")]
+    [Header("指揮官ポートレート")]
+    [SerializeField] private UnityEngine.UI.Image m_CommanderPortrait;
+    [Header("指揮官攻撃テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComAttackText;
+    [Header("指揮官防御テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComDefenseText;
+    [Header("指揮官策謀テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComLogiticsText;
+    [Header("指揮官補給テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComSupplyText;
+    [Header("指揮官文化名テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComCultureNameText;
+    [Header("指揮官文化テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComCultureText;
+    [Header("指揮官特性名テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComCharacteristicNameText;
+    [Header("指揮官特性テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ComCharacteristicText;
+
+    [Header("兵士民族イメージ")]
+    [SerializeField] private UnityEngine.UI.Image m_SolCultureImage;
+    [Header("兵士民族名テキスト")]
+    [SerializeField] private TextMeshProUGUI m_SolCultureNameText;
+    [Header("兵士民族特性テキスト")]
+    [SerializeField] private TextMeshProUGUI m_SolCultureInfoText;
+    [Header("現在選択中の民族がどれだけ住んでいるかテキスト")]
+    [SerializeField] private TextMeshProUGUI m_CulturePopulationText;
+
+    [Header("攻撃バフゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_AttackBuffGage;
+    [Header("防御バフゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_DefenseBuffGage;
+    [Header("占領バフゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_OccupyBuffGage;
+    [Header("速度バフゲージ")]
+    [SerializeField] private UnityEngine.UI.Image m_SpeedBuffGage;
+
+    [Header("攻撃バフテキスト")]
+    [SerializeField] private TextMeshProUGUI m_AttackBuffText;
+    [Header("防御バフテキスト")]
+    [SerializeField] private TextMeshProUGUI m_DefenseBuffText;
+    [Header("占領バフテキスト")]
+    [SerializeField] private TextMeshProUGUI m_OccupyBuffText;
+    [Header("速度バフテキスト")]
+    [SerializeField] private TextMeshProUGUI m_SpeedBuffText;
+
+    [Header("資金コスト削減量テキスト")]
+    [SerializeField] private TextMeshProUGUI m_FundCostCutText;
+    [Header("資源コスト削減量テキスト")]
+    [SerializeField] private TextMeshProUGUI m_ResourceCostCutText;
 
     [Header("選択中の軍団を強調するシャドウ")]
     [SerializeField] private List<GameObject> m_SelectTypeShadowList = new List<GameObject>();
@@ -79,6 +131,26 @@ public class EnlistMenu : TacticalMenu
     public int SoldierValue { get; private set; }
 
     public ForceData NewForcesData { get; private set; } = new ForceData();
+
+    /// <summary>
+    /// 現在選択可能な指揮官
+    /// </summary>
+    public List<CommanderData> SelectableCommanderList { get; private set; } = new List<CommanderData>();
+
+    /// <summary>
+    /// 選択中の指揮官のインデックス
+    /// </summary>
+    public int SelectingCommanderIndex { get; private set; } = 0;
+
+    /// <summary>
+    /// 徴兵可能な民族をピックアップしたリスト
+    /// </summary>
+    public List<Culture> OwnCultureList { get; private set; } = new List<Culture>();
+
+    /// <summary>
+    /// 現在選択中の民族
+    /// </summary>
+    public Culture SelectingSoldierCulture { get; private set; }
 
     private ForceType m_SelectingType;
 
@@ -95,9 +167,9 @@ public class EnlistMenu : TacticalMenu
 
     private void Start()
     {
-        m_SoldierValueInput.onEndEdit.AddListener(OnSoldierInputEndEdit);  //兵数インプットをチェック
+        m_SoldierValueInput.onEndEdit.AddListener(OnSoldierInputEndEdit);       //兵数インプットをチェック
         m_SoldierValueInput.onValueChanged.AddListener(OnSoldierInputChanged);  //兵数インプットの値をスライダーに適応
-        m_SoldierSlider.onValueChanged.AddListener(OnSliderValueChanged);     //スライダーの値を兵数インプットに適応
+        m_SoldierSlider.onValueChanged.AddListener(OnSliderValueChanged);       //スライダーの値を兵数インプットに適応
     }
 
     private void Update()
@@ -113,6 +185,32 @@ public class EnlistMenu : TacticalMenu
         {
             m_WarningPopup.SetActive(false);    //消す
         }
+    }
+
+    public override void Init()
+    {
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            for (int i = 0; i < 5; i++)     //ランダムな5人の指揮官を取得
+            {
+                var data = new CommanderData();
+                data.Init();
+                data.SetPortrait(BattleSystemManager.Instance.PlayerCountry.GetRandomCommander());       //ランダムなポートレートを割り当て
+                SelectableCommanderList.Add(data);
+            }
+
+            SelectingCommanderIndex = 0;    //一番上の指揮官を任命する
+
+            SetSelectingCommanderData();
+
+            RefreshOwnCultureList();    //徴兵可能な民族リストを更新
+
+            SelectingSoldierCulture = OwnCultureList[0];    //最初の民族を反映
+
+            SetSoldierCulture(SelectingSoldierCulture);     //変更後のデータをUIに反映
+        }
+
+        SelectSoldierTyoe(0);
     }
 
     /// <summary>
@@ -147,15 +245,12 @@ public class EnlistMenu : TacticalMenu
         NewForcesData = BattleSystemManager.Instance.SetEnlistData(type);   //軍団データ更新
 
         m_AttackText.SetText(NewForcesData.Attack.ToString());      //攻撃力テキスト
-        m_DefenceText.SetText(NewForcesData.Defense.ToString());    //防御力テキスト
+        m_DefenseText.SetText(NewForcesData.Defense.ToString());    //防御力テキスト
         m_OccupyText.SetText(NewForcesData.Occupy.ToString());      //占領力テキスト
         m_SpeedText.SetText(NewForcesData.MoveSpeed.ToString());    //速度テキスト
         m_ForceInfoText.SetText(NewForcesData.ForceInfo.ToString());//解説テキスト
 
-        m_AttackGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Attack / kMaxAttackPercent) * kMaxGageWidth);
-        m_DefenceGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Defense / kMaxDefencePercent) * kMaxGageWidth);
-        m_OccupyGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.Occupy / kMaxOccupyPercent) * kMaxGageWidth);
-        m_SpeedGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)NewForcesData.MoveSpeed / kMaxSpeedkPercent) * kMaxGageWidth);
+        SetSoldierStatusGage(NewForcesData);
 
         SetActiveSelectTypeShadow(type);
     }
@@ -186,6 +281,7 @@ public class EnlistMenu : TacticalMenu
         newforce.ForcesName = m_ForcesNameInput.text;   //軍団名入力
         newforce.Soldiers = SoldierValue;               //兵数入力
         newforce.MaxSoldiers = SoldierValue;            //兵数入力
+        newforce.Culture = BattleSystemManager.Instance.CultureDataDict[SelectingSoldierCulture];   //文化データを取得     
         newforce.OwnerCountry = countryData;
 
         NewForcesData = newforce;
@@ -289,15 +385,16 @@ public class EnlistMenu : TacticalMenu
 
         if (NewForcesData.MaxSoldiers != 0)
         {
-            m_SoldierSlider.value = value / NewForcesData.MaxSoldiers;
+            m_SoldierSlider.value = (float)value / (float)NewForcesData.MaxSoldiers;
         }
         else
         {
             m_SoldierSlider.value = 0;
         }
         m_SoldierValueInput.text = ((int)value).ToString(); //兵数テキスト変更
-        m_NeedFundText.SetText(((int)value * NewForcesData.FundCost).ToString());          //必要資金テキスト変更
-        m_NeedResourceText.SetText(((int)value * NewForcesData.ResourceCost).ToString());  //必要資源テキスト変更
+
+        m_NeedFundText.SetText(((int)(value * NewForcesData.GetFinalFundCost())).ToString());          //必要資金テキスト変更
+        m_NeedResourceText.SetText(((int)(value * NewForcesData.GetFinalResourceCost())).ToString());  //必要資源テキスト変更
         m_RestFundText.SetText("残り" + fundDif.ToString());
         m_RestResourceText.SetText("残り" + resourceDif.ToString());
 
@@ -366,8 +463,19 @@ public class EnlistMenu : TacticalMenu
         {
             resourceLimit = country.Resource / NewForcesData.ResourceCost;  //資源による徴兵可能人口
         }
-        
-        var popLimit = country.Population;                                  //人口による徴兵可能人口
+
+        //var popLimit = country.Population;                                  
+
+        var popLimit = 0;
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)   //戦闘システムがハードコアの時
+        {
+            popLimit = country.CulturePopulationDict[SelectingSoldierCulture];  //その民族の人口が最大値
+        }
+        else                                                                //カジュアルの時
+        {
+            popLimit = country.Population;                                  //全体人口による徴兵可能人口
+        }
 
         var list = new List<float>() { fundLimit, resourceLimit, popLimit };
         list.Sort();    //小さい順に並び替え
@@ -381,6 +489,256 @@ public class EnlistMenu : TacticalMenu
         {
             UpdateSliderAndInputText(NewForcesData.MaxSoldiers); //Maxの1000に
             return;
+        }
+    }
+
+    /// <summary>
+    /// 兵科のステータスを表すゲージのサイズを調整
+    /// </summary>
+    /// <param name="data"></param>
+    public void SetSoldierStatusGage(ForceData data)
+    {
+        m_AttackGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Attack / kMaxAttackPercent) * kMaxGageWidth);
+        m_DefenseGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Defense / kMaxDefencePercent) * kMaxGageWidth);
+        m_OccupyGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Occupy / kMaxOccupyPercent) * kMaxGageWidth);
+        m_SpeedGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.MoveSpeed / kMaxSpeedkPercent) * kMaxGageWidth);
+
+        CalculateBuff(ref data);
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)   //ハードコア時はバフとデバフをUIに反映する
+        {
+            m_AttackBuffGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (((float)data.Attack + (float)data.AttackBuff) / kMaxAttackPercent) * kMaxGageWidth);       //バフ側のゲージを更新
+            m_DefenseBuffGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (((float)data.Defense + (float)data.DefenseBuff) / kMaxDefencePercent) * kMaxGageWidth);   
+
+            SetActiveBuffText(m_AttackBuffText, data.AttackBuff);   //バフテキストを更新
+            SetActiveBuffText(m_DefenseBuffText, data.DefenseBuff);
+
+            SetActiveBuffText(m_FundCostCutText, data.FundBuffPercent);
+            SetActiveBuffText(m_ResourceCostCutText, data.ResourceBuffPercent);
+        }
+    }
+
+    //-------------------------------ハードコア専用メソッド-------------------------------
+
+    /// <summary>
+    /// 選択中の指揮官の情報を反映
+    /// </summary>
+    public void SetSelectingCommanderData()
+    {
+        var data = SelectableCommanderList[SelectingCommanderIndex];    //現在選択中の指揮官データを取得
+
+        m_CommanderPortrait.sprite = data.Portrait;             //ポートレート
+        m_ComAttackText.SetText(data.Attack.ToString());        //攻撃
+        m_ComDefenseText.SetText(data.Defense.ToString());      //防御
+        m_ComLogiticsText.SetText(data.Logitics.ToString());    //策謀
+        m_ComSupplyText.SetText(data.Supply.ToString());        //補給
+        m_ComCultureNameText.SetText(data.OwnCulture.dispName); //民族名
+        m_ComCultureText.SetText(data.OwnCulture.comBuff.valueInfo);    //民族特性
+        m_ComCharacteristicNameText.SetText(data.OwnCharacteristic.dispName);  //特性名
+        m_ComCharacteristicText.SetText(data.OwnCharacteristic.buff.valueInfo);     //特性
+
+        SetSoldierStatusGage(NewForcesData);
+    }
+
+    /// <summary>
+    /// 配属する指揮官を変更＆徴兵メニューの表示を更新
+    /// </summary>
+    /// <param name="index"></param>
+    public void SetCommanderIndex(int index)
+    {
+        SelectingCommanderIndex = index;
+        SetSelectingCommanderData();
+        CloseCommanderMenu();
+    }
+
+    /// <summary>
+    /// -----ボタン用-----指揮官メニュー表示＆データを入力
+    /// </summary>
+    public void OpenCommanderMenu()
+    {
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Commander] is CommanderWindow menu)
+        {
+            menu.gameObject.SetActive(true);    //指揮官メニュー展開
+            menu.SetCommandersData(SelectableCommanderList);    //指揮官メニューにデータ入力
+        }
+    }
+
+    /// <summary>
+    /// -----ボタン用-----指揮官メニュー非表示
+    /// </summary>
+    public void CloseCommanderMenu()
+    {
+        BattleSystemManager.Instance.MenuDict[MenuType.Commander].gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// 兵士の民族UIに適応
+    /// </summary>
+    public void SetSoldierCulture(Culture culture)
+    {
+        var data = BattleSystemManager.Instance.CultureDataDict[culture];
+
+        m_SolCultureImage.sprite = data.mark;
+        m_SolCultureNameText.SetText(data.dispName); //効果名
+        m_SolCultureInfoText.SetText(data.solBuff.valueInfo);//効果内容
+        m_CulturePopulationText.SetText(BattleSystemManager.Instance.PlayerCountry.CulturePopulationDict[data.type] + "人");
+
+        SetSoldierStatusGage(NewForcesData);
+    }
+
+    /// <summary>
+    /// 徴兵可能な民族リストを更新
+    /// </summary>
+    public void RefreshOwnCultureList()
+    {
+        OwnCultureList.Clear();
+
+        foreach (var pop in BattleSystemManager.Instance.PlayerCountry.CulturePopulationDict)   //プレイヤー国家の民族ごとの徴兵可能人口を取得
+        {
+            if (pop.Value != 0)
+            {
+                OwnCultureList.Add(pop.Key);    //人口が要ればリストに追加
+            }
+        }
+
+        m_SoldierSlider.value = 0;
+        SoldierValue = 0;
+    }
+
+    /// <summary>
+    /// -----ボタン用-----兵士の民族切り替えボタン押下時に現在選択中の民族を変更
+    /// </summary>
+    public void ChangeCulturebutton()
+    {
+        var currentIndex = 0;
+
+        for (int i = 0; i < OwnCultureList.Count; i++)
+        {
+            if (SelectingSoldierCulture == OwnCultureList[i])   //現在のインデックスを取得
+            {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        if (currentIndex + 1 > OwnCultureList.Count - 1)
+        {
+            currentIndex = 0;
+        }
+        else
+        {
+            currentIndex++;
+        }
+
+        SelectingSoldierCulture = OwnCultureList[currentIndex]; //選択中の民族をひとつ進める
+
+        SetSoldierCulture(SelectingSoldierCulture); //変更後のデータをUIに反映
+    }
+
+    /// <summary>
+    /// 徴兵前に確認可能なバフを計算
+    /// </summary>
+    public void CalculateBuff(ref ForceData data)
+    {
+        if (!gameObject.activeSelf)
+        {
+            return;
+        }
+
+        data.ResetBuff();
+
+        var characteristicBuff = SelectableCommanderList[SelectingCommanderIndex].OwnCharacteristic.buff;
+        var comCultureBuff = SelectableCommanderList[SelectingCommanderIndex].OwnCulture.comBuff;
+        var solCultureBuff = BattleSystemManager.Instance.CultureDataDict[SelectingSoldierCulture].solBuff;
+
+        if (data.ForceType == characteristicBuff.buffTarget) //指揮官特性
+        {
+            GetBuffTypeValue(characteristicBuff, ref data);
+        }
+
+        if (data.ForceType == comCultureBuff.buffTarget)
+        {
+            GetBuffTypeValue(comCultureBuff, ref data);
+        }
+
+        if (data.ForceType == solCultureBuff.buffTarget)
+        {
+            GetBuffTypeValue(solCultureBuff, ref data);
+        }
+    }
+
+    /// <summary>
+    /// バフの種類によって返す値を変える
+    /// </summary>
+    /// <param name="data"></param>
+    /// <returns></returns>
+    public void GetBuffTypeValue(BuffData data, ref ForceData fdata)
+    {
+        var type = data.type;
+
+        switch (type)
+        {
+            case BuffType.Attack:
+                fdata.AttackBuff += (float)fdata.Attack * (float)data.percent;
+                break;
+            case BuffType.Defense:
+                fdata.DefenseBuff += (float)fdata.Defense * (float)data.percent;
+                break;
+            case BuffType.Occupy:
+                break;
+            case BuffType.Speed:
+                break;
+            case BuffType.Cost:
+                fdata.FundBuffPercent += data.percent;
+                fdata.ResourceBuffPercent += data.percent;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// バフ量テキストをオンorオフ
+    /// </summary>
+    /// <param name="text"></param>
+    /// <param name="value"></param>
+    public void SetActiveBuffText(TextMeshProUGUI text, float value)
+    {
+        if (value == 0) //バフもデバフもない場合
+        {
+            text.gameObject.SetActive(false);   //テキストを非表示
+            return;
+        }
+
+        int valueInt = (int)value;      //整数値
+
+        text.gameObject.SetActive(true);//テキストをオン
+
+        if (valueInt > 0)   //強化の場合
+        {
+            text.color = Color.skyBlue; //水色に設定
+
+            text.SetText("+" + valueInt.ToString());  //テキストを設定
+        }
+        else
+        {
+            text.color = Color.red; //赤色に設定
+
+            text.SetText(valueInt.ToString());  //テキストを設定
+        }
+
+        if (valueInt == 0)  //コスト側の処理
+        {
+            if (value < 0)      //コスト減の場合
+            {
+                text.color = Color.darkGreen; //深緑色に設定
+
+                text.SetText((value * 100f).ToString() + "%");  //テキストを設定
+            }
+            else                //コスト増の場合
+            {
+                text.color = Color.red; //赤色に設定
+
+                text.SetText("+" + (value * 100f).ToString());  //テキストを設定
+            }
         }
     }
 }

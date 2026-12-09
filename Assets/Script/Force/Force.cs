@@ -9,7 +9,8 @@ public enum ForceType
     Militia = 1,
     Artillery = 2,
     Cavalry = 3,
-    Tank = 4
+    Tank = 4,
+    None,
 }
 
 public enum BattleType
@@ -19,7 +20,20 @@ public enum BattleType
     Encounter   //遭遇戦
 }
 
-public struct ForceData
+public enum BuffType
+{
+    None,
+    Attack,
+    Defense,
+    Occupy,
+    Speed,
+    Cost,
+    AttackDice,
+    DefenseDice,
+    Terrain,
+}
+
+public class ForceData
 {
     public string ForcesName;
     public int Morale;
@@ -27,20 +41,81 @@ public struct ForceData
     public int Soldiers;
     public int MaxSoldiers;
     public int Attack;
+    public float AttackBuff;
     public int Defense;
+    public float DefenseBuff;
     public int Occupy;
     public int FundCost;
+    public float FundBuffPercent;
     public int ResourceCost;
+    public float ResourceBuffPercent;
     public ForceType ForceType;
     public CountryData OwnerCountry;
+    public CultureData Culture;
     public float MoveSpeed;
     public string ForceInfo;
+
+    public void ResetBuff()
+    {
+        AttackBuff = 0;
+        DefenseBuff = 0;
+        FundBuffPercent = 0;
+        ResourceBuffPercent = 0;
+    }
+
+    public int GetFinalFundCost()
+    {
+        if (FundBuffPercent != 0)
+        {
+            return (int)(FundCost * (1.0f + FundBuffPercent));
+        }
+
+        return FundCost;
+    }
+
+    public int GetFinalResourceCost()
+    {
+        if (ResourceBuffPercent != 0)
+        {
+            return (int)(ResourceCost * (1.0f + ResourceBuffPercent));
+        }
+
+        return ResourceCost;
+    }
+}
+
+public struct BuffData
+{
+    /// <summary>
+    /// 効果内容
+    /// </summary>
+    public string valueInfo;
+    /// <summary>
+    /// 効果対象兵科
+    /// </summary>
+    public ForceType buffTarget;
+    /// <summary>
+    /// 効果内容
+    /// </summary>
+    public BuffType type;
+    /// <summary>
+    /// 実数値
+    /// </summary>
+    public int value;
+    /// <summary>
+    /// 率
+    /// </summary>
+    public float percent;
 }
 
 public struct BattleLog
 {
-    public int TakenDamage;
-    public int Damage;
+    public Dictionary<TimeType, int> time;
+    public int takenDamage;
+    public int damage;
+    public (int, int) dice01;
+    public (int, int) dice02;
+    public CommanderData commander;
 }
 
 public enum ForceAction
@@ -68,6 +143,7 @@ public class Force
     public float MoveSpeed { get; private set; } = 1;
     public ForceDataUI LinkedUI { get; private set; } = null;
     public CommanderData Commander { get; private set; } = null;
+    public CultureData SoldiersCulture { get; private set; }
 
     /// <summary>
     /// 所属している軍団
@@ -205,10 +281,15 @@ public class Force
     /// <param name="type"></param>
     public void CalculateBattle(BattleType type, Force enemyForce)
     {
-        int thisForceDice = Random.Range(Commander.Attack, 10 + Commander.Attack);    //こちらの部隊用の乱数
-        int thisForceDefenceDice = Random.Range(Commander.Defence, 10 + Commander.Defence);   //敵部隊用の乱数
-        int enemyForceDice = Random.Range(enemyForce.Commander.Attack, 10 + enemyForce.Commander.Attack);   //敵部隊用の乱数
-        int enemyForceDefenceDice = Random.Range(enemyForce.Commander.Defence, 10 + enemyForce.Commander.Defence);   //敵部隊用の乱数
+        int attackerAttackDiceBuff = GetDiceBuff(this, BuffType.AttackDice);            //攻撃側攻撃ダイスへのバフ量
+        int attackerDefenseDiceBuff = GetDiceBuff(this, BuffType.DefenseDice);           //攻撃側防御ダイスへのバフ量
+        int difenderAttackDiceBuff = GetDiceBuff(enemyForce, BuffType.AttackDice);     //防御側攻撃ダイスへのバフ量
+        int difenderDefenseDiceBuff = GetDiceBuff(enemyForce, BuffType.DefenseDice);    //防御側防御ダイスへのバフ量
+
+        int thisForceDice = Random.Range(Commander.Attack + attackerAttackDiceBuff, 10 + Commander.Attack + attackerAttackDiceBuff);    //こちらの部隊用の乱数
+        int thisForceDefenceDice = Random.Range(Commander.Defense + attackerDefenseDiceBuff, 10 + Commander.Defense + attackerDefenseDiceBuff);   //敵部隊用の乱数
+        int enemyForceDice = Random.Range(enemyForce.Commander.Attack + difenderAttackDiceBuff, 10 + enemyForce.Commander.Attack + difenderAttackDiceBuff);   //敵部隊用の乱数
+        int enemyForceDefenceDice = Random.Range(enemyForce.Commander.Defense + difenderDefenseDiceBuff, 10 + enemyForce.Commander.Defense + difenderDefenseDiceBuff);   //敵部隊用の乱数
         float ownDamage = 0;
         float enemyDamage = 0;
 
@@ -295,7 +376,7 @@ public class Force
         Damaged((int)ownDamage + (int)ownSupportDamage);
         enemyForce.Damaged((int)enemyDamage + (int)enemySupportDamage);
 
-        AddBattleLog((int)ownDamage, (int)enemyDamage);
+        AddBattleLog((int)ownDamage, (int)enemyDamage, (thisForceDice, thisForceDefenceDice), (enemyForceDice, enemyForceDefenceDice), Commander);
 
 
         //Debug.Log(ForcesName + "へ" + ownDamage +"ダメージ　　　　　" + enemyForce.ForcesName + "へ" + enemyDamage + "ダメージ");
@@ -425,17 +506,50 @@ public class Force
     /// <summary>
     /// 戦闘ログを作る
     /// </summary>
-    public void AddBattleLog(int takenDamage, int damage)
+    public void AddBattleLog(int takenDamage, int damage, (int, int) dice01, (int, int) dice02, CommanderData commander)
     {
         var log = new BattleLog();
-        log.TakenDamage = takenDamage;
-        log.Damage = damage;
+
+        log.time = FieldManager.Instance.FieldTime;
+        log.takenDamage = takenDamage;
+        log.damage = damage;
+        log.dice01 = dice01;
+        log.dice02 = dice02;
+        log.commander = commander;
 
         if (BattleLogList.Count >= 48)  //48時間分のリストがいっぱいだったら
         {
-            BattleLogList.Remove(BattleLogList[0]);
+            BattleLogList.Remove(BattleLogList[0]);    //古いものから消す
         }
 
         BattleLogList.Add(log);
+    }
+
+    /// <summary>
+    /// 攻撃側ダイスor防御側ダイスの合計バフ量を取得
+    /// </summary>
+    /// <param name="force"></param>
+    /// <param name="type"></param>
+    /// <returns></returns>
+    public int GetDiceBuff(Force force, BuffType type)
+    {
+        int value = 0;
+
+        if (force.Commander.OwnCharacteristic.buff.type == type)    //攻撃側指揮官の特性が攻撃ダイスバフなら
+        {
+            value += force.Commander.OwnCharacteristic.buff.value;  //ダイスの増減量を取得
+        }
+
+        if (force.Commander.OwnCulture.comBuff.type == type)        //攻撃側指揮官の民族特性が攻撃ダイスバフなら
+        {
+            value += force.Commander.OwnCulture.comBuff.value;      //ダイスの増減量を取得
+        }
+
+        if (force.SoldiersCulture.solBuff.type == type)    //攻撃側軍団の民族特性が攻撃ダイスバフなら
+        {
+            value += force.Commander.OwnCulture.solBuff.value;      //ダイスの増減量を取得
+        }
+        
+        return value;
     }
 }

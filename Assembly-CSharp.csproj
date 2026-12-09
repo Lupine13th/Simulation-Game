@@ -74,6 +74,7 @@
     <Compile Include="Assets\UniGif\UniGifConst.cs" />
     <Compile Include="Assets\Script\InGameUI\LoadingCanvas.cs" />
     <Compile Include="Assets\Script\State\Province.cs" />
+    <Compile Include="Assets\Script\InGameUI\BattleInfomationWindow\BattleInfomationWindow.cs" />
     <Compile Include="Assets\Script\InGameUI\DiplomacyMenu.cs" />
     <Compile Include="Assets\UniGif\Example\Script\Utility\UniGifImageAspectController.cs" />
     <Compile Include="Assets\Script\Manager\BattleSystemManager.cs" />
@@ -87,9 +88,11 @@
     <Compile Include="Assets\Script\Manager\TitleManager.cs" />
     <Compile Include="Assets\UniGif\UniGifExtension.cs" />
     <Compile Include="Assets\Script\Manager\MousePointerUIManager.cs" />
+    <Compile Include="Assets\Script\InGameUI\CommanderButton.cs" />
     <Compile Include="Assets\Script\GameData\PlayerData.cs" />
     <Compile Include="Assets\Script\Manager\PopupManager.cs" />
     <Compile Include="Assets\Script\InGameUI\ResultUI.cs" />
+    <Compile Include="Assets\Script\InGameUI\BattleInfomationWindow\AnalysisLog.cs" />
     <Compile Include="Assets\Script\InGameUI\ForceDataUI.cs" />
     <Compile Include="Assets\Script\Manager\WorldUIManager.cs" />
     <Compile Include="Assets\Script\InGameUI\StateMenu.cs" />
@@ -108,6 +111,7 @@
     <Compile Include="Assets\Script\InGameUI\FlagAndNameUI.cs" />
     <Compile Include="Assets\UniGif\UniGif.cs" />
     <Compile Include="Assets\Script\InGameUI\Popup\WindowDraging.cs" />
+    <Compile Include="Assets\Script\InGameUI\CommanderWindow.cs" />
     <Compile Include="Assets\Script\GameData\CommanderData.cs" />
     <Compile Include="Assets\UniGif\Example\Script\UniGifTest.cs" />
     <Compile Include="Assets\Script\GameData\CountryData.cs" />

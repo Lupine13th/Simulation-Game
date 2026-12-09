@@ -296,4 +296,15 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
             force.Value.UpdateForceUI(headForce);
         }
     }
+
+    /// <summary>
+    /// í“¬UI‚Ìî•ñ‚ğXV(‚PŠÔ‚²‚Æ)
+    /// </summary>
+    public void UpdateBattleUIOnHour()
+    {
+        foreach (var ui in BattleUIDict.Values)
+        {
+            ui.UpdateUIOnHour();
+        }
+    }
 }

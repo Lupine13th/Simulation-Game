@@ -5,9 +5,15 @@ using UnityEngine;
 
 public class ForcesMenu : TacticalMenu
 {
+    [Header("軍団の親")]
     [SerializeField] private Transform m_ListContent;
+    [Header("複数選択ボタン")]
     [SerializeField] private TextMeshProUGUI m_MultipleSelectButtonText;
+    [Header("軍団UIプレファブ")]
     [SerializeField] private ForceDataUI m_ForcePrehab;
+    [Header("軍団UIプレファブ(ハードコア)")]
+    [SerializeField] private ForceDataUI m_HardCoreForcePrehab;
+    [Header("徴兵メニュー")]
     [SerializeField] private EnlistMenu m_EnlistMenu;
 
     public List<ForceDataUI> ForceUIList { get; private set; } = new List<ForceDataUI>();
@@ -27,7 +33,7 @@ public class ForcesMenu : TacticalMenu
         AudioManager.Instance.PlaySE(SEType.Main, SEType.Force);
 
         UpdateForceUI(BattleSystemManager.Instance.SelectingCountry);   //軍隊メニューを更新
-        CloseEnlistMenu();                                              //徴兵メニューを閉じる
+        //CloseEnlistMenu();                                              //徴兵メニューを閉じる
         BattleSystemManager.Instance.ResetOwnedAllStateColor(BattleSystemManager.Instance.SelectingCountry);                        //ステート色を一旦リセット
         BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
 
@@ -58,7 +64,17 @@ public class ForcesMenu : TacticalMenu
     {
         foreach (var force in country.ForceList)
         {
-            ForceDataUI currentForceObj = Instantiate(m_ForcePrehab, m_ListContent);  //ListにForce情報が記入されたUIオブジェクトを配置していく
+            ForceDataUI currentForceObj = null;  //ListにForce情報が記入されたUIオブジェクトを配置していく
+
+            if (GameManager.Instance.BattleSystemMode == SystemMode.Casual)
+            {
+                currentForceObj = Instantiate(m_ForcePrehab, m_ListContent);
+            }
+            else
+            {
+                currentForceObj = Instantiate(m_HardCoreForcePrehab, m_ListContent);
+            }
+
             currentForceObj.SetForceDataUI(force);
             currentForceObj.RefreshPositionName();
             ForceUIList.Add(currentForceObj);
@@ -119,13 +135,25 @@ public class ForcesMenu : TacticalMenu
 
     public void OpenEnlistMenu()
     {
-        m_EnlistMenu.gameObject.SetActive(true);
+        BattleSystemManager.Instance.OpenTacticalMenu((int)MenuType.Enlist);
     }
 
     public void CloseEnlistMenu()
     {
-        m_EnlistMenu.ResetEnlistMenu();
-        m_EnlistMenu.gameObject.SetActive(false);
+        /*m_EnlistMenu.ResetEnlistMenu();
+        m_EnlistMenu.gameObject.SetActive(false);*/
+
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Enlist] is EnlistMenu menu && GameManager.Instance.BattleSystemMode == SystemMode.Casual)
+        {
+            menu.ResetEnlistMenu();
+            BattleSystemManager.Instance.MenuDict[MenuType.Enlist].gameObject.SetActive(false);
+        }
+
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Enlist_Hard] is EnlistMenu hmenu && GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            hmenu.ResetEnlistMenu();
+            BattleSystemManager.Instance.MenuDict[MenuType.Enlist_Hard].gameObject.SetActive(false);
+        }
     }
 
     /// <summary>

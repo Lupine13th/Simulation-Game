@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Unity.VisualScripting;
+
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -12,19 +14,30 @@ using UnityEditor;
 
 public enum MenuType
 { 
-    None,
-    Country = 0,
-    Forces = 1,
-    Diplomacy = 2,
-    Enlist = 3,
-    Order = 4,
-    Building = 5
+    Country,
+    Forces,
+    Diplomacy,
+    Enlist,
+    Enlist_Hard,
+    Order,
+    Building,
+    Commander,
+    BattleInfo
 }
 
 public enum EditState
 {
     None,
     Force
+}
+
+public struct CultureData
+{
+    public Culture type;
+    public string dispName;
+    public BuffData comBuff;
+    public BuffData solBuff;
+    public Sprite mark;
 }
 
 public class BattleSystemManager : SingletonManager<BattleSystemManager>
@@ -44,7 +57,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
     [SerializeField] private List<MenuData> m_MenuDataList = new List<MenuData>();
 
-    public Dictionary<ForceType, EnlistData> EnlistDataDict { get; private set; } = new Dictionary<ForceType, EnlistData>();
 
     [SerializeField] private List<GameObject> m_LabelList = new List<GameObject>();
 
@@ -78,7 +90,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public List<Force> CurrentEditingForceList { get; private set; } = new List<Force>();
     public CountryData SelectingCountry { get; private set; }
     public CountryData PlayerCountry { get; private set; }
-    public MenuType MenuStatus { get; private set; } = MenuType.None;
 
     public EditState CurrentEditState { get; private set; } = EditState.None;
 
@@ -87,9 +98,32 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public Dictionary<MenuType, TacticalMenu> MenuDict { get; private set; } = new Dictionary<MenuType, TacticalMenu>();
 
     /// <summary>
+    /// 指揮官特性データ
+    /// </summary>
+    public Dictionary<CommanderCharacteristic, CommanderCharacteristicData> ComCharacteristicDict { get; private set; } = new Dictionary<CommanderCharacteristic, CommanderCharacteristicData>();
+    /// <summary>
+    /// 文化データ
+    /// </summary>
+    public Dictionary<Culture, CultureData> CultureDataDict { get; private set; } = new Dictionary<Culture, CultureData>();
+
+    /// <summary>
+    /// 徴兵データ
+    /// </summary>
+    public Dictionary<ForceType, EnlistData> EnlistDataDict { get; private set; } = new Dictionary<ForceType, EnlistData>();
+    
+    /// <summary>
+    /// 戦況分析テキストデータ
+    /// </summary>
+    public Dictionary<LogType, LogData> BattleAnalysisDict { get; private set; } = new Dictionary<LogType, LogData>();
+
+    /// <summary>
     /// 部隊の指揮官の画像データリスト
     /// </summary>
     public List<Sprite> CommanderPortraitList { get; private set; } = new List<Sprite>();
+    /// <summary>
+    /// 兵種の画像データリスト
+    /// </summary>
+    public List<Sprite> SoldierTypeMarkList { get; private set; } = new List<Sprite>();
 
     private const float kOpenLabelPositionX = -185.0f; //付箋を少し出す位置
     private const float kCloseLabelPositionX = -269.0f; //付箋の元の位置
@@ -126,6 +160,19 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             string leaderId = "Commander" + i;
             CommanderPortraitList.Add(await AddressableManager.Instance.LoadSpriteAsync(leaderId));
         }
+
+        //----------指揮官の画像を読み取りEND----------
+
+
+        //----------兵種マークの画像を読み取り----------
+
+        for (int i = 0; i < (int)ForceType.None; i++)
+        {
+            string type = ((ForceType)i).ToString() + "Mark";
+            SoldierTypeMarkList.Add(await AddressableManager.Instance.LoadSpriteAsync(type));
+        }
+
+        //----------指揮官の画像を読み取りEND----------
 
         FieldManager.Instance.StopTimeCount();
         m_TimeCounterUI.ChangeTimeImage(false);
@@ -486,7 +533,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// <param name="menuIndex"></param>
     public void OpenTacticalMenu(int menuIndex)
     {
-        if (menuIndex == 2 && SelectingCountry != PlayerCountry)
+        /*if (menuIndex == 2 && SelectingCountry != PlayerCountry)            //軍団メニューはプレイヤー国家
         {
             return;
         }
@@ -494,9 +541,23 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         if ((menuIndex == 1 || menuIndex == 3) && SelectingCountry == null)
         {
             return;
-        }
+        }*/
 
         MenuType menu = (MenuType)menuIndex;
+
+        if (menu == MenuType.Enlist)
+        {
+            switch (GameManager.Instance.BattleSystemMode)
+            {
+                case SystemMode.Casual:
+                    menu = (MenuType)menuIndex;
+                    break;
+                case SystemMode.HardCore:
+                    menu = MenuType.Enlist_Hard;
+                    break;
+            }
+        }
+        
 
         SetLabel(menuIndex);    //メニューラベル変更
 
@@ -630,9 +691,18 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             m_LabelList[2].SetActive(false);
         }
 
-        Transform labelPos = m_LabelList[index].transform;
+        Transform labelPos = default;
 
-        labelPos.SetLocalPositionAndRotation(new Vector3(kOpenLabelPositionX, labelPos.localPosition.y, labelPos.localPosition.z), Quaternion.identity);
+        if (index < 3)      //戦術メニューを開いたとき
+        {
+            labelPos = m_LabelList[index].transform;
+            labelPos.SetLocalPositionAndRotation(new Vector3(kOpenLabelPositionX, labelPos.localPosition.y, labelPos.localPosition.z), Quaternion.identity);
+        }
+        else if (index == (int)MenuType.Enlist_Hard)
+        {
+            labelPos = m_LabelList[(int)MenuType.Enlist_Hard].transform;
+            labelPos.SetLocalPositionAndRotation(new Vector3(kOpenLabelPositionX, labelPos.localPosition.y, labelPos.localPosition.z), Quaternion.identity);
+        }
     }
 
     /// <summary>
@@ -719,6 +789,28 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         CurrentEditingForceList = null;
         CurrentEditState = EditState.None;
         MenuDict[MenuType.Order].gameObject.SetActive(false);        //命令メニュー消去
+    }
+
+    /// <summary>
+    /// 戦闘詳細メニューを展開
+    /// </summary>
+    /// <param name="battle"></param>
+    public void OpenBattleInfoMenu(WorldSpaceUI_Battle battle)
+    {
+        MenuDict[MenuType.BattleInfo].gameObject.SetActive(true);
+        if (MenuDict[MenuType.BattleInfo] is BattleInfomationWindow menu)
+        {
+            menu.Init(battle);
+        }
+    }
+
+    public void CloseBattleInfoMenu()
+    {
+        MenuDict[MenuType.BattleInfo].gameObject.SetActive(false);
+        if (MenuDict[MenuType.BattleInfo] is BattleInfomationWindow menu)
+        {
+            menu.End();
+        }
     }
 
     /// <summary>
@@ -868,6 +960,28 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     }
 
     /// <summary>
+    /// マスターデータから取得した指揮官特性データからランダムに取得
+    /// </summary>
+    /// <returns></returns>
+    public CommanderCharacteristicData GetRandomCommanderCharacteristicData()
+    {
+        int rand = UnityEngine.Random.Range(0, (int)CommanderCharacteristic.Count); //特性IDの中からランダム値を取得
+
+        return ComCharacteristicDict[(CommanderCharacteristic)rand];
+    }
+
+    /// <summary>
+    /// マスターデータから取得した民族データからランダムに取得
+    /// </summary>
+    /// <returns></returns>
+    public CultureData GetRandomCultureData()
+    {
+        int rand = UnityEngine.Random.Range(0, (int)Culture.Count); //特性IDの中からランダム値を取得
+
+        return CultureDataDict[(Culture)rand];
+    }
+
+    /// <summary>
     /// ゲーム終了時に呼ぶメソッド
     /// </summary>
     public void GameOver(bool win)
@@ -895,14 +1009,4 @@ public enum MouseButton
 {
     Right,
     Left
-}
-
-public enum MasterData
-{
-    Ideology,
-    State,
-    FOGoverment,
-    InfantryPreset,
-    ForceStatus,
-    Building,
 }

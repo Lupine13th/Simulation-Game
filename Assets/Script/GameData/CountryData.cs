@@ -52,12 +52,12 @@ public class CountryData
     public int AllResource { get; private set; }
 
     /// <summary>
-    /// 最大総資源
+    /// 最大総人口
     /// </summary>
     public int MaxPopulation { get; private set; }
 
     /// <summary>
-    /// 現在の総資源
+    /// 現在の総人口
     /// </summary>
     public int Population { get; private set; }
 
@@ -94,7 +94,7 @@ public class CountryData
     /// <summary>
     /// 主要文化
     /// </summary>
-    public string MainCountryCulture { get; private set; }
+    public Culture MainCountryCulture { get; private set; }
 
     /// <summary>
     /// 主要文化(日本語名)
@@ -173,6 +173,11 @@ public class CountryData
     public Dictionary<State, List<ClickableProvinceData>> RelateStateDict { get; private set; } = new Dictionary<State, List<ClickableProvinceData>>();
 
     /// <summary>
+    /// 自分の所有している領内の民族ごとの人口データ
+    /// </summary>
+    public Dictionary<Culture, int> CulturePopulationDict { get; private set; } = new Dictionary<Culture, int>();
+
+    /// <summary>
     /// この国家のプレイヤー
     /// </summary>
     public PlayerData OwnedPlayerData { get; private set; }
@@ -210,6 +215,21 @@ public class CountryData
 
         CountryColor = new Vector3(redValue, greenValue, blueValue);
         //====================ステート上での色を設定End======================
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)   //戦闘システムがハードコアの時のみ、民族ごとの人口データを初期化する
+        {
+            CulturePopulationDict = new Dictionary<Culture, int>()
+            {
+                { Culture.Volnia, 0 },
+                { Culture.Aurelia, 0 },
+                { Culture.Erden, 0 },
+                { Culture.Kasara, 0 },
+                { Culture.Zarif, 0 },
+                { Culture.Varnadi, 0 },
+                { Culture.Longhua, 0 },
+                { Culture.Manahiri, 0 },
+            };
+        }
 
         Debug.Log("この国家IDは" + CountryID + "で、イデオロギーは" + ForceIdeology + "です。");
     }
@@ -335,6 +355,15 @@ public class CountryData
         Fund -= data.FundCost * data.Soldiers;          //資金消費
         Resource -= data.ResourceCost * data.Soldiers;  //資源消費
         Population -= data.Soldiers;                    //人口消費
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            if (BattleSystemManager.Instance.PlayerCountry == this)
+            {
+                CulturePopulationDict[data.Culture.type] -= data.Soldiers;
+            }
+        }
+
 
         if (OwnedPlayerData.IsPlayer)   //プレイヤーの時だけ
         {
@@ -760,23 +789,42 @@ public class CountryData
     /// <summary>
     /// 人口を追加
     /// </summary>
-    public void AddStatePopulation(int pop)
+    public void AddStatePopulation(State state)
     {
-        MaxPopulation += pop;
-        Population += pop;
+        var statePop = state.Population;
+
+        MaxPopulation += statePop;
+        Population += statePop;
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            CulturePopulationDict[state.StateCulture] += statePop;
+        }
     }
 
     /// <summary>
     /// 人口を減少
     /// </summary>
-    public void RemoveStatePopulation(int pop)
+    public void RemoveStatePopulation(State state)
     {
-        MaxPopulation -= pop;
-        Population -= pop;
+        var statePop = state.Population;
+
+        MaxPopulation -= statePop;
+        Population -= statePop;
 
         if (Population < 0)
         {
             Population = 0;
+        }
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            CulturePopulationDict[state.StateCulture] -= statePop;
+
+            if (CulturePopulationDict[state.StateCulture] < 0)
+            {
+                CulturePopulationDict[state.StateCulture] = 0;
+            }
         }
     }
 

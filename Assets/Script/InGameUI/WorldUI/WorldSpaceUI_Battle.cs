@@ -51,6 +51,10 @@ public class WorldSpaceUI_Battle : MonoBehaviour
     public RectTransform EnemyRect { get; private set; }
     public Vector3 MidPos { get; private set; }
 
+    public int PlayerDeathCount { get; private set; } = 0;
+
+    public int EnemyDeathCount { get; private set; } = 0;
+
     /// <summary>
     /// プレイヤーがどれくらい優勢か
     /// </summary>
@@ -61,6 +65,7 @@ public class WorldSpaceUI_Battle : MonoBehaviour
     private void Awake()
     {
         m_LargeButton.onHover.AddListener(() => ChangeUISize(true));
+        m_LargeButton.onClick.AddListener(() => OpenBattleInfo());
         m_LargeButton.onHoverExit.AddListener(() => ChangeUISize(false));
         m_SmallButton.onHover.AddListener(() => ChangeUISize(true));
         m_SmallButton.onHoverExit.AddListener(() => ChangeUISize(false));
@@ -100,6 +105,15 @@ public class WorldSpaceUI_Battle : MonoBehaviour
             return;
         }
 
+        int playerDealtDamage = 0;
+        int enemyDealtDamage = 0;
+
+        if (PlayerForceGroup.GetListHead().BattleLogList.Count != 0 && EnemyForceGroup.GetListHead().BattleLogList.Count != 0)
+        {
+            playerDealtDamage = (PlayerForceGroup.GetListHead().BattleLogList[0].damage + EnemyForceGroup.GetListHead().BattleLogList[0].takenDamage);
+            enemyDealtDamage = (PlayerForceGroup.GetListHead().BattleLogList[0].takenDamage + EnemyForceGroup.GetListHead().BattleLogList[0].damage);
+        }
+
         if (m_LargeUI.activeSelf)
         {
             //----------プレイヤー側の処理----------
@@ -114,7 +128,7 @@ public class WorldSpaceUI_Battle : MonoBehaviour
             }
             else
             {
-                m_PlayerAttackText.SetText(PlayerForceGroup.GetListHead().BattleLogList[0].Damage.ToString());  //国旗適用
+                m_PlayerAttackText.SetText(playerDealtDamage.ToString());  //国旗適用
             }
 
             //----------プレイヤー側の処理END----------
@@ -132,7 +146,7 @@ public class WorldSpaceUI_Battle : MonoBehaviour
             }
             else
             {
-                m_EnemyAttackText.SetText(EnemyForceGroup.GetListHead().BattleLogList[0].Damage.ToString());  //国旗適用
+                m_EnemyAttackText.SetText(enemyDealtDamage.ToString());  //国旗適用
             }
 
             //----------敵側の処理END----------
@@ -152,6 +166,24 @@ public class WorldSpaceUI_Battle : MonoBehaviour
             m_SmallPlayerAdvantageImage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, PlayerAdvantagePercent * kMaxAdvantageGageWidth);        //緑背景の幅を変更
             m_SmallEnemyAdvantageImage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (1.0f - PlayerAdvantagePercent) * kMaxAdvantageGageWidth);//赤背景の幅を変更
         }
+    }
+
+    public void UpdateUIOnHour()
+    {
+        int playerDealtDamage = 0;
+        int enemyDealtDamage = 0;
+
+        var battleLogP = PlayerForceGroup.GetListHead().BattleLogList;
+        var battleLogE = EnemyForceGroup.GetListHead().BattleLogList;
+
+        if (battleLogP.Count != 0 && battleLogE.Count != 0)
+        {
+            playerDealtDamage = (battleLogP[battleLogP.Count - 1].damage + battleLogE[battleLogE.Count - 1].takenDamage);
+            enemyDealtDamage = (battleLogP[battleLogP.Count - 1].takenDamage + battleLogE[battleLogE.Count - 1].damage);
+        }
+
+        PlayerDeathCount += enemyDealtDamage;
+        EnemyDeathCount += playerDealtDamage;
     }
 
     /// <summary>
@@ -214,10 +246,16 @@ public class WorldSpaceUI_Battle : MonoBehaviour
         PlayerAdvantagePercent = playerAdvantage / (playerAdvantage + enemyAdvantage);
     }
 
+    public void OpenBattleInfo()
+    {
+        BattleSystemManager.Instance.OpenBattleInfoMenu(this);
+    }
+
     private void OnDestroy()
     {
         Debug.Log("このオブジェクトは削除された");
         gameObject.SetActive(false);
+        BattleSystemManager.Instance.CloseBattleInfoMenu();
         PlayerForceGroup = null;
         EnemyForceGroup = null;
         Destroy(gameObject);

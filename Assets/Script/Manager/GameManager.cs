@@ -10,15 +10,25 @@ public enum SceneType
     InGame
 }
 
+public enum SystemMode
+{
+    Casual,
+    HardCore
+}
+
 public class GameManager : SingletonManager<GameManager>
 {
     [SerializeField] private LoadingCanvas m_LoadingCanvasPrefab;
 
     [SerializeField] private LoadingCanvas m_LoadingCanvas;
 
+    [SerializeField] private SystemMode m_BattleSystemMode;
+
     private Scene m_CurrentScene;
 
     private bool m_IsChangedScene = true;
+
+    public SystemMode BattleSystemMode => m_BattleSystemMode;
 
     /// <summary>
     /// ƒV[ƒ“–¼(string)‚ª“ü‚Á‚Ä‚¢‚é’è”

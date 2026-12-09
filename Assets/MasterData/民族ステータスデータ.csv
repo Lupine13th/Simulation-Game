@@ -1,0 +1,9 @@
+﻿民族名(英語),民族名(表示名),効果テキスト(指揮官),効果対象,効果項目,値,率(1がMAX),効果テキスト(兵士),効果対象,効果項目,値,率(1がMAX)
+Volnia,ヴォルニア,民兵攻撃力+40%,Militia,Attack,0,0.4,民兵攻撃力+30%,Militia,Attack,0,0.3
+Aurelia,アウレリア,攻撃ダイスの目+2,None,AttackDice,2,0,防御ダイスの目+1,None,DefenseDice,1,0
+Erden,エルデン,戦車徴兵コスト-10%,Tank,Cost,0,-0.1,戦車防御力+20%,Tank,Defense,0,0.2
+Kasara,カサラ,歩兵攻撃力+20%,Infantry,Attack,0,0.2,歩兵攻撃力+20%,Infantry,Attack,0,0.2
+Zarif,ザリーフ,地形効果+20%,None,Terrain,0,0.2,地形効果+10%,None,Terrain,0,0.1
+Varnadi,ヴァ―ナディ,騎兵攻撃力+30%,Cavalry,Attack,0,0.3,騎兵防御力+40%,Cavalry,Defense,0,0.4
+Longhua,龍華,防御ダイスの目+2,None,DefenseDice,2,0,民兵防御力+40%,Militia,Defense,0,0.4
+Manahiri,マナリヒ,砲兵攻撃力+30%,Artillery,Attack,0,0.3,攻撃ダイスの目+1,None,AttackDice,1,0

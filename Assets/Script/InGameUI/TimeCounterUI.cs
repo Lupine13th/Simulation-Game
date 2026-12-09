@@ -2,12 +2,22 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+public enum SpeedState
+{
+    Slow,
+    Middle,
+    High,
+    Count
+}
+
 public class TimeCounterUI : MonoBehaviour
 {
     [SerializeField] private Image m_NowStateImage;
     [SerializeField] private Image m_TimerGage;
     [SerializeField] private Sprite m_PlaySprite;
     [SerializeField] private Sprite m_StopSprite;
+    [Header("再生速度テキスト")]
+    [SerializeField] private TextMeshProUGUI m_SpeedText;
     [SerializeField] private TextMeshProUGUI m_TimerText;
     [SerializeField] private AudioSource m_ChaimSESource;
     [SerializeField] private AudioSource m_HandSESource;
@@ -25,6 +35,10 @@ public class TimeCounterUI : MonoBehaviour
         AudioManager.Instance.AddBGMAudioSource(BGMType.Timer, m_HandSESource);
     }
 
+    /// <summary>
+    /// 再生中UIの切り替え
+    /// </summary>
+    /// <param name="play"></param>
     public void ChangeTimeImage(bool play)
     {
         switch(play)
@@ -34,6 +48,28 @@ public class TimeCounterUI : MonoBehaviour
                 break;
             case false:
                 m_NowStateImage.sprite = m_StopSprite;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 再生中UIの切り替え
+    /// </summary>
+    /// <param name="play"></param>
+    public void ChangeSpeedText(SpeedState state)
+    {
+        switch (state)
+        {
+            case SpeedState.Slow:
+                m_SpeedText.SetText("遅");
+                break;
+            case SpeedState.Middle:
+                m_SpeedText.SetText("並");
+                break;
+            case SpeedState.High:
+                m_SpeedText.SetText("速");
+                break;
+            default:
                 break;
         }
     }
