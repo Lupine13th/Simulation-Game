@@ -135,7 +135,16 @@ public class ForcesMenu : TacticalMenu
 
     public void OpenEnlistMenu()
     {
-        BattleSystemManager.Instance.OpenTacticalMenu((int)MenuType.Enlist);
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Enlist] is EnlistMenu menu && GameManager.Instance.BattleSystemMode == SystemMode.Casual)    //カジュアル時
+        {
+            menu.gameObject.SetActive(true);
+            menu.Init();
+        }
+        else if (BattleSystemManager.Instance.MenuDict[MenuType.Enlist_Hard] is EnlistMenu hmenu && GameManager.Instance.BattleSystemMode == SystemMode.HardCore)   //ハードコア時
+        {
+            hmenu.gameObject.SetActive(true);
+            hmenu.Init();
+        }
     }
 
     public void CloseEnlistMenu()

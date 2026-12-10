@@ -63,6 +63,8 @@ public class Province : MonoBehaviour
     {
         m_ProvincePosition.x = x;
         m_ProvincePosition.y = y;
+
+        gameObject.name = x.ToString() + " , " + y.ToString();
     }
 
     public void SetOutSideProvince(bool t)

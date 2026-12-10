@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using TMPro;
+using Unity.Mathematics;
 using UnityEngine;
 using static Province;
 
@@ -532,6 +533,9 @@ public class FieldManager : SingletonManager<FieldManager>
         }
     }
 
+    /// <summary>
+    /// 命令メニュー内のボタンにカーソルを合わせた時に光るようになる処理
+    /// </summary>
     public void HighLightProvinceOnUI()
     {
         //トリガー消去
@@ -814,14 +818,20 @@ public class FieldManager : SingletonManager<FieldManager>
 
                                     //-----------国境プロヴィンスだけど隣の勢力と戦争状態じゃないばあい、そのプロヴィンス自体は駐屯プロヴィンスとして扱う-----------
 
-                                    /*if (dict.ContainsKey(prov.OwnedState))  //既にそのステートデータで辞書が作られているか
+                                    if (SearchBorderProvinceData(dict, prov.ProvincePosition))  //既に戦線プロヴィンスとして存在していれば
+                                    {
+                                        Debug.Log(prov.ProvincePosition.x.ToString() + ", " + prov.ProvincePosition.y.ToString() + "は存在しているのでスキップします");
+                                        continue;
+                                    }
+
+                                    if (dict.ContainsKey(prov.OwnedState))  //既にそのステートデータで辞書が作られているか
                                     {
                                         dict[prov.OwnedState].Add(new ClickableProvinceData() { type = ForcePositionType.Guarrison, selectableState = new List<State>() { prov.OwnedState }, province = prov });
                                     }
                                     else
                                     {
-                                        dict.Add(prov.OwnedState, new List<ClickableProvinceData>() { new ClickableProvinceData() { type = ForcePositionType.Guarrison, selectableState = PickUpNeighberStates(prov.NeighberStateList), province = prov } });
-                                    }*/
+                                        dict.Add(prov.OwnedState, new List<ClickableProvinceData>() { new ClickableProvinceData() { type = ForcePositionType.Guarrison, selectableState = new List<State>() { prov.OwnedState }, province = prov } });
+                                    }
 
                                     continue;                       //戦争状態じゃない勢力には攻め込めないため、無視
                                 }
@@ -835,6 +845,8 @@ public class FieldManager : SingletonManager<FieldManager>
                             {
                                 dict.Add(nState.state, new List<ClickableProvinceData>() { new ClickableProvinceData() { type = ForcePositionType.Border, selectableState = PickUpNeighberStates(prov.NeighberStateList), province = prov } });
                             }
+
+                            DeleteGuarrisonProvinceData(dict, prov.ProvincePosition);   //既に駐屯プロヴィンスとして登録されていたらそっちを削除
                         }
                     }
                     else                                    //国境プロヴィンスじゃない場合は駐屯地として登録
@@ -990,5 +1002,39 @@ public class FieldManager : SingletonManager<FieldManager>
             }
             
         }
+    }
+
+    /// <summary>
+    /// 既に駐屯プロヴィンスとして登録されたプロヴィンスを削除する
+    /// </summary>
+    /// <param name="provDict"></param>
+    public void DeleteGuarrisonProvinceData(Dictionary<State, List<ClickableProvinceData>> provDict, Vector2Int pos)
+    {
+        foreach (var provList in provDict.Values)
+        {
+            for (int i = 0; i < provList.Count; i++)
+            {
+                if (provList[i].province.ProvincePosition == pos && provList[i].type == ForcePositionType.Guarrison)  //探している座標が一致していて、それが駐屯プロヴィンスである
+                {
+                    provList.Remove(provList[i]);  //そのデータを削除
+                }
+            }
+        }
+    }
+
+    public bool SearchBorderProvinceData(Dictionary<State, List<ClickableProvinceData>> provDict, Vector2Int pos)
+    {
+        foreach (var provList in provDict.Values)
+        {
+            for (int i = 0; i < provList.Count; i++)
+            {
+                if (provList[i].province.ProvincePosition == pos && provList[i].type == ForcePositionType.Border)  //探している座標が一致していて、それが駐屯プロヴィンスである
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
