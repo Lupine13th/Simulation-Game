@@ -157,6 +157,11 @@ public class CountryData
     public List<State> GuarrisonStateList { get; private set; } = new List<State>();
 
     /// <summary>
+    /// この勢力にいる指揮官のリスト
+    /// </summary>
+    public List<CommanderData> CommanderList { get; private set; } = new List<CommanderData>();
+
+    /// <summary>
     /// 攻撃不可能なステートのリスト
     /// </summary>
     public List<State> AttackDisableStateList { get; private set; } = new List<State>();
@@ -240,6 +245,7 @@ public class CountryData
 
         force.Soldiers = 1000;      //兵数セット
         force.OwnerCountry = this;  //所有勢力をセット
+        force.Culture = BattleSystemManager.Instance.CultureDataDict[MainCountryCulture];
 
         EventEnlist(force);
         EventEnlist(force); //2000人徴兵しておく
@@ -323,7 +329,7 @@ public class CountryData
     /// ランダムな指揮官を取得
     /// </summary>
     /// <returns></returns>
-    public Sprite GetRandomCommander()
+    public Sprite GetRandomCommanderPortrait()
     {
         int randomIndex = Random.Range(0, BattleSystemManager.Instance.CommanderPortraitList.Count);
 
@@ -349,7 +355,13 @@ public class CountryData
 
         Force force = new Force();  //軍団インスタンス生成
         force.SetForceData(data);   //軍団情報をセット
-        force.SetRandomCommander(); //指揮官設定
+
+        if (force.ForcesName == "" || force.ForcesName == null)
+        {
+            force.ChangeForceName("第" + (ForceList.Count + 1).ToString() + "軍団");
+        }
+
+        force.SetCommander(data.Commander); //指揮官をセット
         ForceList.Add(force);       //リストに追加
 
         Fund -= data.FundCost * data.Soldiers;          //資金消費
@@ -387,7 +399,8 @@ public class CountryData
 
         Force force = new Force();  //軍団インスタンス生成
         force.SetForceData(data);   //軍団情報をセット
-        force.SetRandomCommander(); //指揮官設定
+        force.ChangeForceName("第" + (ForceList.Count + 1).ToString() + "軍団");
+        force.SetCommander(InstantiateRandomCommander());
         ForceList.Add(force);       //リストに追加
 
         manager.SetForceOnState(manager.StateList[CapitalStateID], force);  //首都に駐屯部隊として出す
@@ -589,6 +602,14 @@ public class CountryData
         //====================「リソース」に関する情報の更新End===================
 
 
+        //====================「指揮官」に関する情報の更新===================
+
+        foreach (var com in CommanderList)
+        {
+            com.UpdateCommanderDataOnDate();
+        }
+
+        //====================「指揮官」に関する情報の更新End===================
 
 
         //====================「AI思考」の更新===================
@@ -614,7 +635,7 @@ public class CountryData
         container.resource = Resource + "/" + MaxResource;
         container.population = Population.ToString();
 
-        BattleSystemManager.Instance.InventryUI.SetUI(container);   //UIに反映
+        BattleSystemManager.Instance.InventryUI.UpdateUI(container);   //UIに反映
     }
 
     /// <summary>
@@ -853,6 +874,73 @@ public class CountryData
     public void AddDeathCount(int value)
     {
         DeathCount += value;
+    }
+
+    /// <summary>
+    /// 資金の量を変更
+    /// </summary>
+    /// <param name="i"></param>
+    public bool ChangeFund(int i)
+    {
+        if (Fund + i < 0)   //消費後に0未満になるならば
+        {
+            return false;
+        }
+        else if (Fund + i > MaxFund)    //最大値を越えるなら
+        {
+            Fund = MaxFund;
+        }
+        else
+        {
+            Fund += i;
+        }
+
+        if (this == BattleSystemManager.Instance.PlayerCountry)
+        {
+            SetInventryUI();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// 資源の量を変更
+    /// </summary>
+    /// <param name="i"></param>
+    public bool ChangeResource(int i)
+    {
+        if (Resource + i < 0)   //消費後に0未満になるならば
+        {
+            return false;
+        }
+        else if (Resource + i > MaxResource)    //最大値を越えるなら
+        {
+            Resource = MaxResource;
+        }
+        else
+        {
+            Resource += i;
+        }
+
+        if (this == BattleSystemManager.Instance.PlayerCountry)
+        {
+            SetInventryUI();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// ランダムな指揮官を生成&リストに追加
+    /// </summary>
+    /// <returns></returns>
+    public CommanderData InstantiateRandomCommander()
+    {
+        var data = new CommanderData();
+        data.Init();
+        data.SetPortrait(BattleSystemManager.Instance.PlayerCountry.GetRandomCommanderPortrait());       //ランダムなポートレートを割り当て
+        CommanderList.Add(data);
+        return data;
     }
 }
 

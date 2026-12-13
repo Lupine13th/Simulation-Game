@@ -127,8 +127,8 @@ public class BattleInfomationWindow : TacticalMenu
         m_PlayerCommanderSupplyText.SetText(currentPLog.commander.Supply.ToString());       //指揮官補給
         m_PlayerAttackDiceText.SetText(currentPLog.dice01.Item1.ToString());                //攻撃ダイス
         m_PlayerDefenseDiceText.SetText(currentPLog.dice01.Item2.ToString());               //防御ダイス
-        m_PlayerDamageDealtText.SetText(totalPlayerDamageDealt.ToString());               //与ダメージ
-        m_PlayerDamageTakenText.SetText(m_SelectingBattle.PlayerDeathCount.ToString());               //被ダメージ
+        m_PlayerDamageDealtText.SetText(totalPlayerDamageDealt.ToString());                 //与ダメージ
+        m_PlayerDamageTakenText.SetText(m_SelectingBattle.PlayerDeathCount.ToString());     //与ダメージ
 
         //--------------------プレイヤー側情報END--------------------
 
@@ -141,10 +141,91 @@ public class BattleInfomationWindow : TacticalMenu
         m_EnemyCommanderSupplyText.SetText(currentELog.commander.Supply.ToString());        //指揮官補給
         m_EnemyAttackDiceText.SetText(currentELog.dice01.Item1.ToString());                 //攻撃ダイス
         m_EnemyDefenseDiceText.SetText(currentELog.dice01.Item2.ToString());                //防御ダイス
-        m_EnemyDamageDealtText.SetText(totalEnemyDamageDealt.ToString());                 //与ダメージ
-        m_EnemyDamageTakenText.SetText(m_SelectingBattle.EnemyDeathCount.ToString());                 //被ダメージ
+        m_EnemyDamageDealtText.SetText(totalEnemyDamageDealt.ToString());                   //与ダメージ
+        m_EnemyDamageTakenText.SetText(m_SelectingBattle.EnemyDeathCount.ToString());      //与ダメージ
 
         //--------------------敵側情報END--------------------
+
+
+        //--------------------戦況分析ログ--------------------
+
+        var validLogList = new List<LogType>();
+        var validLogDataList = new List<LogData>();
+
+        if (playerForce.Commander.OwnCulture.comBuff.buffTarget == playerForce.ForceType)   //指揮官の民族特性と兵科の相性
+        {
+            validLogList.Add(LogType.CommanderCulture_Good);
+        }
+        else
+        {
+            validLogList.Add(LogType.CommanderCulture_Bad);
+        }
+
+        if (playerForce.Commander.OwnCharacteristic.buff.buffTarget == playerForce.ForceType)   //指揮官の特性と兵科の相性
+        {
+            validLogList.Add(LogType.CommanderCharacteristic_Good);
+        }
+        else
+        {
+            validLogList.Add(LogType.CommanderCharacteristic_Bad);
+        }
+
+        if (playerForce.Commander.OwnCulture.solBuff.buffTarget == playerForce.ForceType)   //兵士の民族特性と兵科の相性
+        {
+            validLogList.Add(LogType.SoldierCulture_Good);
+        }
+        else
+        {
+            validLogList.Add(LogType.SoldierCulture_Bad);
+        }
+
+        if (playerForce.BelongGroup.CalculateSupportDamage() != 0)  //味方に砲兵支援がついている
+        {
+            validLogList.Add(LogType.PlayerCanon);
+        }
+
+        if (enemyForce.Commander.OwnCulture.comBuff.buffTarget == enemyForce.ForceType)
+        {
+            validLogList.Add(LogType.EnemyCommanderCulture);
+        }
+
+        if (enemyForce.Commander.OwnCharacteristic.buff.buffTarget == enemyForce.ForceType)
+        {
+            validLogList.Add(LogType.EnemyCharacteristic);
+        }
+
+        if (enemyForce.Commander.OwnCulture.solBuff.buffTarget == enemyForce.ForceType)
+        {
+            validLogList.Add(LogType.EnemySoldierCulture);
+        }
+
+        foreach (var log in validLogList)
+        {
+            validLogDataList.Add(BattleSystemManager.Instance.BattleAnalysisDict[log]);
+        }
+
+        validLogDataList.Sort((a, b) => a.priority.CompareTo(b.priority));
+
+        SetLog(validLogDataList);
+        //--------------------戦況分析ログEND--------------------
+    }
+
+    public void SetLog(List<LogData> list)
+    {
+        for (int i = 0; i < LogList.Count; i++)
+        {
+            Destroy(LogList[i].gameObject);
+            Destroy(LogList[i]);
+        }
+
+        LogList.Clear();
+
+        for (int i = 0; i < 3; i++)
+        {
+            var log = Instantiate(m_LogPrefab, m_LogParent);
+            log.SetLog(list[i]);
+            LogList.Add(log);
+        }
     }
 
     public void End()

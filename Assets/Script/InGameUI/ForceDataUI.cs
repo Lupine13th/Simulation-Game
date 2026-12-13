@@ -17,7 +17,7 @@ public class ForceDataUI : MonoBehaviour
     [SerializeField] private Image m_CommanderPortraitImage;
     [Header("選択/解除時のマーク")]
     [SerializeField] private Image m_CheckMarkImage;
-    [SerializeField] private GameObject Buttons;
+    [SerializeField] private CustomButton m_ChangeCommanderButton;
     [Header("兵数のゲージ")]
     [SerializeField] private Image m_SoldiersGage;
     [Header("士気のゲージ")]
@@ -27,6 +27,8 @@ public class ForceDataUI : MonoBehaviour
     [Header("ここ以下はハードコア用")]
     [Header("特性のテキストのリスト")]
     [SerializeField] private List<TextMeshProUGUI> m_BuffTextList = new List<TextMeshProUGUI>();
+    [Header("特性のテキストの背景")]
+    [SerializeField] private List<Image> m_BuffTextBGList = new List<Image>();
     [Header("兵士民族のイメージ")]
     [SerializeField] private Image m_SoldierCultureImage;
 
@@ -72,6 +74,7 @@ public class ForceDataUI : MonoBehaviour
 
         button.onHover.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(true));      //マウスポインタが上にある時に大軍団のワールドUIの矢印をオン
         button.onHoverExit.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(false)); //マウスポインタが外れた時に大軍団のワールドUIの矢印をオフ
+        m_ChangeCommanderButton.onClick.AddListener(() => BattleSystemManager.Instance.OpenCommanderMenuFromForcesMenu(this));  //指揮官のポートレートを押したときに指揮官メニューを展開
     }
 
     /// <summary>
@@ -95,16 +98,6 @@ public class ForceDataUI : MonoBehaviour
             SetBuffText();
             m_SoldierCultureImage.sprite = ForceData.SoldiersCulture.mark;
         }
-    }
-
-    public void OpenEditButton()
-    {
-        Buttons.SetActive(true);
-    }
-
-    public void CloseEditButton()
-    {
-        Buttons.SetActive(false);
     }
 
     /// <summary>
@@ -179,8 +172,58 @@ public class ForceDataUI : MonoBehaviour
     /// </summary>
     public void SetBuffText()
     {
-        m_BuffTextList[0].SetText(ForceData.Commander.OwnCharacteristic.buff.valueInfo);    //指揮官特性
+        /*m_BuffTextList[0].SetText(ForceData.Commander.OwnCharacteristic.buff.valueInfo);    //指揮官特性
         m_BuffTextList[1].SetText(ForceData.Commander.OwnCulture.comBuff.valueInfo);        //指揮官民族特性
-        m_BuffTextList[2].SetText(ForceData.SoldiersCulture.comBuff.valueInfo);   //民族特性
+        m_BuffTextList[2].SetText(ForceData.SoldiersCulture.comBuff.valueInfo);   //民族特性*/
+
+        for (int i = 0; i < 3; i++)
+        {
+            switch (i)
+            {
+                default:
+                    break;
+                case 0:
+                    m_BuffTextList[i].SetText(ForceData.Commander.OwnCharacteristic.buff.valueInfo);    //指揮官特性
+                    if (ForceData.ForceType == ForceData.Commander.OwnCharacteristic.buff.buffTarget)   //適性があれば
+                    {
+                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                    }
+                    else
+                    {
+                        m_BuffTextBGList[i].color = Color.gray2;
+                    }
+                        break;
+                case 1:
+                    m_BuffTextList[i].SetText(ForceData.Commander.OwnCulture.comBuff.valueInfo);    //指揮官民族
+                    if (ForceData.ForceType == ForceData.Commander.OwnCulture.comBuff.buffTarget)   //適性があれば
+                    {
+                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                    }
+                    else
+                    {
+                        m_BuffTextBGList[i].color = Color.gray2;
+                    }
+                    break;
+                case 2:
+                    m_BuffTextList[i].SetText(ForceData.SoldiersCulture.solBuff.valueInfo);    //兵士民族
+                    if (ForceData.ForceType == ForceData.SoldiersCulture.solBuff.buffTarget)   //適性があれば
+                    {
+                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                    }
+                    else
+                    {
+                        m_BuffTextBGList[i].color = Color.gray2;
+                    }
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 徴兵後に指揮官を交代する
+    /// </summary>
+    public void SetCommanderInField(CommanderButton button)
+    {
+
     }
 }

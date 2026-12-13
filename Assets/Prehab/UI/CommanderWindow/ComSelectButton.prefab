@@ -1517,8 +1517,9 @@ MonoBehaviour:
   m_CultureText: {fileID: 6392560084594663213}
   m_CharacteristicNameText: {fileID: 4249541073755079166}
   m_CharacteristicText: {fileID: 8963227136185201493}
-  m_SelectingText: {fileID: 8954152188527652767}
+  m_SelectingText: {fileID: 3369389414081572946}
   m_BackGround: {fileID: 5540049827126146039}
+  m_Button: {fileID: 5689526177311360604}
 --- !u!1 &5192356783112166113
 GameObject:
   m_ObjectHideFlags: 0
@@ -1787,7 +1788,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &863834997867133333
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3128,11 +3129,38 @@ PrefabInstance:
       propertyPath: m_Name
       value: ButtonEffect
       objectReference: {fileID: 0}
+    - target: {fileID: 3289273690664773540, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3289273690664773540, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3289273690664773540, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 5191919763707031784}
+    - target: {fileID: 3289273690664773540, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+--- !u!114 &5689526177311360604 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3289273690664773540, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}
+  m_PrefabInstance: {fileID: 7156388134101623288}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c51bbfc1cde9e30479955bb710b48981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomButton
 --- !u!224 &7013320264485205255 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 145461575149606143, guid: c12e1db2b06f91f49bf17aea506c0890, type: 3}

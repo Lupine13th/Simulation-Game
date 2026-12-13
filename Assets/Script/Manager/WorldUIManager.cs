@@ -240,6 +240,19 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         ModelManager.Instance.InstantiateBattleEffect(playerForce, enemyForce); //戦闘エフェクト生成
     }
 
+    public WorldSpaceUI_Battle GetWorldBattleUI(ForceGroup group)
+    {
+        foreach (var ui in BattleUIDict)    //戦闘UIを検索
+        {
+            if (ui.Key.PlayerForce == group || ui.Key.EnemyForce == group) //この大軍団が表示されている戦闘UIがあれば
+            {
+                return ui.Value;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// 戦闘UI削除
     /// </summary>

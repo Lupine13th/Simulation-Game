@@ -52,6 +52,7 @@ public class ForceData
     public ForceType ForceType;
     public CountryData OwnerCountry;
     public CultureData Culture;
+    public CommanderData Commander;
     public float MoveSpeed;
     public string ForceInfo;
 
@@ -180,6 +181,12 @@ public class Force
         ForceType = data.ForceType;
         OwnerCountry = data.OwnerCountry;
         MoveSpeed = data.MoveSpeed;
+        SoldiersCulture = data.Culture;
+    }
+
+    public void ChangeForceName(string name)
+    {
+        ForcesName = name;
     }
 
     public void SetTargetState(State state)
@@ -416,6 +423,12 @@ public class Force
             BelongGroup.UpdateDatas();  //大軍団の情報更新
 
             BelongGroup.RemoveForce(this);
+
+            if (Commander != null)
+            {
+                Commander.Injure();
+                Commander.RemoveBelongForce();
+            }
                 
             OwnerCountry.ForceList.Remove(this);            //勢力のリストからも削除
 
@@ -440,7 +453,21 @@ public class Force
     /// <param name="damage"></param>
     public void Damaged10Per()
     {
-        Damaged(MaxSoldiers / 10);
+        var ui = WorldUIManager.Instance.GetWorldBattleUI(BelongGroup);
+
+        if (ui != null)
+        {
+            if (ui.PlayerForceGroup == BelongGroup)
+            {
+                ui.AddPlayerDeathCount((int)((float)MaxSoldiers / (float)10));   //プレイヤーの死者数を追加
+            }
+            else if (ui.EnemyForceGroup == BelongGroup)
+            {
+                ui.AddEnemyDeathCount((int)((float)MaxSoldiers / (float)10));    //敵の死者数を追加
+            }
+        }
+
+        Damaged((int)((float)MaxSoldiers / (float)10));
 
         if (Soldiers <= 0)
         {
@@ -496,11 +523,10 @@ public class Force
     /// <summary>
     /// ランダムな指揮官をセット
     /// </summary>
-    public async Task SetRandomCommander()
+    public void SetCommander(CommanderData data)
     {
-        Commander = new CommanderData();                                //指揮官データ作成
-        Commander.Init();                                               //ステータス決定
-        Commander.SetPortrait(OwnerCountry.GetRandomCommander());       //ランダムなポートレートを割り当て
+        Commander = data;
+        data.SetBelongForce(this);
     }
 
     /// <summary>
@@ -516,6 +542,8 @@ public class Force
         log.dice01 = dice01;
         log.dice02 = dice02;
         log.commander = commander;
+
+        Debug.Log("被ダメージ" + log.takenDamage + "与ダメ―ジ" + log.damage + "のログを作成");
 
         if (BattleLogList.Count >= 48)  //48時間分のリストがいっぱいだったら
         {

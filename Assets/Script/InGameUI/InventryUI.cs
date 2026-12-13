@@ -43,7 +43,7 @@ public class InventryUI : MonoBehaviour
         m_PlayerCountryFlagImage.sprite = BattleSystemManager.Instance.PlayerCountry.CountryFlag;
     }
 
-    public void SetUI(InventryUIContainer container)
+    public void UpdateUI(InventryUIContainer container)
     {
         m_FundBarValue.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, kMaxBarWidth * container.fundRatio);        //資金ゲージを更新
         m_ResourceBarValue.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, kMaxBarWidth * container.resourceRatio);//資源ゲージを更新

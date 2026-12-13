@@ -25,15 +25,18 @@ public class CommanderButton : MonoBehaviour
     [Header("特性")]
     [SerializeField] private TextMeshProUGUI m_CharacteristicText;
     [Header("選択中テキスト")]
-    [SerializeField] private GameObject m_SelectingText;
+    [SerializeField] private TextMeshProUGUI m_SelectingText;
     [Header("背景イメージ")]
     [SerializeField] private Image m_BackGround;
+    [Header("ボタン")]
+    [SerializeField] private CustomButton m_Button;
 
     /// <summary>
     /// このデータが表している指揮官のデータ
     /// </summary>
     public CommanderData Data { get; private set; }
 
+    public CustomButton Button => m_Button;
 
     public void SetButtonData(CommanderData data)
     {
@@ -55,17 +58,33 @@ public class CommanderButton : MonoBehaviour
     /// 選択中か否かの表示を変更
     /// </summary>
     /// <param name="on"></param>
-    public void ChangeSelecting(bool on)
+    public void ChangeSelecting(CommanderData selectCom)
     {
-        if (on)
+        if (Data.BelongForce != null)
         {
-            m_SelectingText.SetActive(true);
+            m_SelectingText.gameObject.SetActive(true);
+            m_SelectingText.SetText(Data.BelongForce.ForcesName + "を指揮");
             m_BackGround.color = Color.yellow;
         }
         else
         {
-            m_SelectingText.SetActive(false);
-            m_BackGround.color = Color.gray;
+            if (Data == selectCom)
+            {
+                m_SelectingText.gameObject.SetActive(true);
+                m_SelectingText.SetText("選択済み");
+                m_BackGround.color = Color.lightGreen;
+            }
+            else if (Data.IsInjuring)
+            {
+                m_SelectingText.gameObject.SetActive(true);
+                m_SelectingText.SetText("負傷中");
+                m_BackGround.color = Color.mediumVioletRed;
+            }
+            else
+            {
+                m_SelectingText.gameObject.SetActive(false);
+                m_BackGround.color = Color.gray;
+            }
         }
     }
 }

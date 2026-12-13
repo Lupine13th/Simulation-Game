@@ -210,6 +210,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c8a9364c398a2af47ba7be2050e561f2
+    m_Address: CommanderNull
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d4d1401280939904284a57af29c960f7
     m_Address: Leader8
     m_ReadOnly: 0

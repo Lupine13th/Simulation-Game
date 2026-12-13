@@ -168,48 +168,6 @@ public class ForcesMenu : TacticalMenu
     /// <summary>
     /// 軍団編集ボタン押したとき
     /// </summary>
-    public void ChangeEditMenu()
-    {
-        var bsManager = BattleSystemManager.Instance;
-
-        if (bsManager.CurrentEditState == EditState.None)    //編集モードになる前
-        {
-            foreach (var UI in ForceUIList)
-            {
-                UI.GetComponent<ForceDataUI>().OpenEditButton();                //編集ボタン出現
-            }
-
-            bsManager.ChangeEditingState(EditState.Force);   //編集モードに移行
-        }
-        else if (bsManager.CurrentEditState == EditState.Force)  //編集モード後
-        {
-            foreach (var UI in ForceUIList)
-            {
-                UI.GetComponent<ForceDataUI>().CloseEditButton();               //編集ボタン消去
-            }
-
-            bsManager.MenuDict[MenuType.Order].GetComponent<OrderMenu>().ClearButtonList();  //命令ボタンを全消去
-            bsManager.CloseOrderMenu();                      //命令メニュー消去
-
-            foreach (var state in FieldManager.Instance.GetOwnedStateList(bsManager.PlayerCountry).ToArray())
-            {
-                if (state == bsManager.SelectingState)   //選択中のステートの場合
-                {
-                    state.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);    //選択カラーに戻す
-                }
-                else
-                {
-                    state.SetStateColor(bsManager.PlayerCountry.CountryColor);           //国家カラーに戻す
-                }
-            }
-
-            bsManager.ChangeEditingState(EditState.None);    //編集モードオフ
-        } 
-    }
-
-    /// <summary>
-    /// 軍団編集ボタン押したとき
-    /// </summary>
     public void ChangeEditMenu(bool on)
     {
         var bsManager = BattleSystemManager.Instance;

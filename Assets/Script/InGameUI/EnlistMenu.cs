@@ -25,7 +25,8 @@ public enum EnlistMenuWarning
 {
     Fund,
     Resource,
-    Both
+    Both,
+    Commander
 }
 
 public class EnlistMenu : TacticalMenu
@@ -133,14 +134,9 @@ public class EnlistMenu : TacticalMenu
     public ForceData NewForcesData { get; private set; } = new ForceData();
 
     /// <summary>
-    /// 現在選択可能な指揮官
-    /// </summary>
-    public List<CommanderData> SelectableCommanderList { get; private set; } = new List<CommanderData>();
-
-    /// <summary>
     /// 選択中の指揮官のインデックス
     /// </summary>
-    public int SelectingCommanderIndex { get; private set; } = 0;
+    public CommanderData SelectingCommander { get; private set; }
 
     /// <summary>
     /// 徴兵可能な民族をピックアップしたリスト
@@ -191,15 +187,7 @@ public class EnlistMenu : TacticalMenu
     {
         if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
         {
-            for (int i = 0; i < 5; i++)     //ランダムな5人の指揮官を取得
-            {
-                var data = new CommanderData();
-                data.Init();
-                data.SetPortrait(BattleSystemManager.Instance.PlayerCountry.GetRandomCommander());       //ランダムなポートレートを割り当て
-                SelectableCommanderList.Add(data);
-            }
-
-            SelectingCommanderIndex = 0;    //一番上の指揮官を任命する
+            SelectingCommander = null;    //指揮官インデックスをリセット
 
             SetSelectingCommanderData();
 
@@ -283,6 +271,7 @@ public class EnlistMenu : TacticalMenu
         newforce.MaxSoldiers = SoldierValue;            //兵数入力
         newforce.Culture = BattleSystemManager.Instance.CultureDataDict[SelectingSoldierCulture];   //文化データを取得     
         newforce.OwnerCountry = countryData;
+        newforce.Commander = SelectingCommander;
 
         NewForcesData = newforce;
 
@@ -296,7 +285,7 @@ public class EnlistMenu : TacticalMenu
     /// </summary>
     public void ResetEnlistMenu()
     {
-        m_ForcesNameInput.text = "第" + (BattleSystemManager.Instance.PlayerCountry.ForceList.Count + 1).ToString() + "軍団"; ;
+        m_ForcesNameInput.text = "第" + (BattleSystemManager.Instance.PlayerCountry.ForceList.Count + 1).ToString() + "軍団";
         SelectSoldierTyoe(0);
         m_SoldierSlider.value = 0;
     }
@@ -420,6 +409,9 @@ public class EnlistMenu : TacticalMenu
             case EnlistMenuWarning.Both:
                 m_WarningText.SetText("資金・資源が足りません");
                 break;
+            case EnlistMenuWarning.Commander:
+                m_WarningText.SetText("指揮官が任命されていません");
+                break;
         }
 
         m_WarninigTime = 0;
@@ -498,6 +490,11 @@ public class EnlistMenu : TacticalMenu
     /// <param name="data"></param>
     public void SetSoldierStatusGage(ForceData data)
     {
+        if (data == null)
+        {
+            
+        }
+
         m_AttackGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Attack / kMaxAttackPercent) * kMaxGageWidth);
         m_DefenseGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Defense / kMaxDefencePercent) * kMaxGageWidth);
         m_OccupyGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)data.Occupy / kMaxOccupyPercent) * kMaxGageWidth);
@@ -525,17 +522,34 @@ public class EnlistMenu : TacticalMenu
     /// </summary>
     public void SetSelectingCommanderData()
     {
-        var data = SelectableCommanderList[SelectingCommanderIndex];    //現在選択中の指揮官データを取得
+        CommanderData data = SelectingCommander;    //現在選択中の指揮官データを取得
 
-        m_CommanderPortrait.sprite = data.Portrait;             //ポートレート
-        m_ComAttackText.SetText(data.Attack.ToString());        //攻撃
-        m_ComDefenseText.SetText(data.Defense.ToString());      //防御
-        m_ComLogiticsText.SetText(data.Logitics.ToString());    //策謀
-        m_ComSupplyText.SetText(data.Supply.ToString());        //補給
-        m_ComCultureNameText.SetText(data.OwnCulture.dispName); //民族名
-        m_ComCultureText.SetText(data.OwnCulture.comBuff.valueInfo);    //民族特性
-        m_ComCharacteristicNameText.SetText(data.OwnCharacteristic.dispName);  //特性名
-        m_ComCharacteristicText.SetText(data.OwnCharacteristic.buff.valueInfo);     //特性
+        if (data == null)   //選択されている指揮官がいない
+        {
+            m_CommanderPortrait.sprite = BattleSystemManager.Instance.NullCommanderPortrait;             //ポートレート
+            m_ComAttackText.SetText("");        //攻撃
+            m_ComDefenseText.SetText("");      //防御
+            m_ComLogiticsText.SetText("");    //策謀
+            m_ComSupplyText.SetText("");        //補給
+            m_ComCultureNameText.SetText("なし"); //民族名
+            m_ComCultureText.SetText("なし");    //民族特性
+            m_ComCharacteristicNameText.SetText("なし");  //特性名
+            m_ComCharacteristicText.SetText("なし");     //特性
+        }
+        else　               //選択されている指揮官がいる
+        {
+            m_CommanderPortrait.sprite = data.Portrait;             //ポートレート
+            m_ComAttackText.SetText(data.Attack.ToString());        //攻撃
+            m_ComDefenseText.SetText(data.Defense.ToString());      //防御
+            m_ComLogiticsText.SetText(data.Logitics.ToString());    //策謀
+            m_ComSupplyText.SetText(data.Supply.ToString());        //補給
+            m_ComCultureNameText.SetText(data.OwnCulture.dispName); //民族名
+            m_ComCultureText.SetText(data.OwnCulture.comBuff.valueInfo);    //民族特性
+            m_ComCharacteristicNameText.SetText(data.OwnCharacteristic.dispName);  //特性名
+            m_ComCharacteristicText.SetText(data.OwnCharacteristic.buff.valueInfo);     //特性
+        }
+
+        NewForcesData.Commander = data;
 
         SetSoldierStatusGage(NewForcesData);
     }
@@ -544,9 +558,14 @@ public class EnlistMenu : TacticalMenu
     /// 配属する指揮官を変更＆徴兵メニューの表示を更新
     /// </summary>
     /// <param name="index"></param>
-    public void SetCommanderIndex(int index)
+    public void SetSelectingCommander(CommanderData data)
     {
-        SelectingCommanderIndex = index;
+        if (data.BelongForce != null)
+        {
+            return;
+        }
+
+        SelectingCommander = data;
         SetSelectingCommanderData();
         CloseCommanderMenu();
     }
@@ -556,11 +575,7 @@ public class EnlistMenu : TacticalMenu
     /// </summary>
     public void OpenCommanderMenu()
     {
-        if (BattleSystemManager.Instance.MenuDict[MenuType.Commander] is CommanderWindow menu)
-        {
-            menu.gameObject.SetActive(true);    //指揮官メニュー展開
-            menu.SetCommandersData(SelectableCommanderList);    //指揮官メニューにデータ入力
-        }
+        BattleSystemManager.Instance.OpenCommanderWindow();
     }
 
     /// <summary>
@@ -647,8 +662,15 @@ public class EnlistMenu : TacticalMenu
 
         data.ResetBuff();
 
-        var characteristicBuff = SelectableCommanderList[SelectingCommanderIndex].OwnCharacteristic.buff;
-        var comCultureBuff = SelectableCommanderList[SelectingCommanderIndex].OwnCulture.comBuff;
+        BuffData characteristicBuff = default;
+        BuffData comCultureBuff = default;
+
+        if(SelectingCommander != null)
+        {
+            characteristicBuff = SelectingCommander.OwnCharacteristic.buff;
+            comCultureBuff = SelectingCommander.OwnCulture.comBuff;
+        }
+
         var solCultureBuff = BattleSystemManager.Instance.CultureDataDict[SelectingSoldierCulture].solBuff;
 
         if (data.ForceType == characteristicBuff.buffTarget) //指揮官特性

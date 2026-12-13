@@ -6,6 +6,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Unity.VisualScripting;
+using System.ComponentModel.Design;
+
 
 
 #if UNITY_EDITOR
@@ -120,6 +122,9 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// 部隊の指揮官の画像データリスト
     /// </summary>
     public List<Sprite> CommanderPortraitList { get; private set; } = new List<Sprite>();
+
+    public Sprite NullCommanderPortrait { get; private set; }
+
     /// <summary>
     /// 兵種の画像データリスト
     /// </summary>
@@ -157,9 +162,16 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         for (int i = 0; i < maxIndex; i++)
         {
-            string leaderId = "Commander" + i;
-            CommanderPortraitList.Add(await AddressableManager.Instance.LoadSpriteAsync(leaderId));
+            string commanderId = "Commander" + i;
+            var sprite = await AddressableManager.Instance.LoadSpriteAsync(commanderId);
+
+            if (sprite != null)
+            {
+                CommanderPortraitList.Add(sprite);
+            }
         }
+
+        NullCommanderPortrait = await AddressableManager.Instance.LoadSpriteAsync("CommanderNull");
 
         //----------指揮官の画像を読み取りEND----------
 
@@ -633,6 +645,38 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         }
 
         SetLabel(2);
+    }
+
+    /// <summary>
+    /// 指揮官メニュー展開
+    /// </summary>
+    public void OpenCommanderWindow()
+    {
+        if (MenuDict[MenuType.Commander] is CommanderWindow menu)
+        {
+            menu.gameObject.SetActive(true);    //指揮官メニュー展開
+            menu.SetCommandersData(PlayerCountry.CommanderList);    //指揮官メニューにデータ入力
+            menu.SetRecruitText();
+        }
+    }
+
+    /// <summary>
+    /// 軍団メニューから指揮官メニュー展開
+    /// </summary>
+    public void OpenCommanderMenuFromForcesMenu(ForceDataUI ui)
+    {
+        if (MenuDict[MenuType.Commander].gameObject.activeSelf)
+        {
+            return;
+        }
+
+        if (MenuDict[MenuType.Commander] is CommanderWindow menu)
+        {
+            menu.gameObject.SetActive(true);    //指揮官メニュー展開
+            menu.SetSelectingForce(ui);
+            menu.SetCommandersData(PlayerCountry.CommanderList);    //指揮官メニューにデータ入力
+            menu.SetRecruitText();
+        }
     }
 
     public void CloseTacticalMenu()

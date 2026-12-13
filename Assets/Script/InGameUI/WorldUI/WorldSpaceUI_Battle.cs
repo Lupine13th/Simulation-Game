@@ -182,8 +182,28 @@ public class WorldSpaceUI_Battle : MonoBehaviour
             enemyDealtDamage = (battleLogP[battleLogP.Count - 1].takenDamage + battleLogE[battleLogE.Count - 1].damage);
         }
 
+        Debug.Log("プレイヤーが敵に与えたダメージ数" + playerDealtDamage + "敵がプレイヤーに与えたダメージ数" + enemyDealtDamage);
+
         PlayerDeathCount += enemyDealtDamage;
         EnemyDeathCount += playerDealtDamage;
+    }
+
+    /// <summary>
+    /// プレイヤー側の犠牲者数を追加
+    /// </summary>
+    /// <param name="count"></param>
+    public void AddPlayerDeathCount(int count)
+    {
+        PlayerDeathCount += count;
+    }
+
+    /// <summary>
+    /// 敵側の犠牲者数を追加
+    /// </summary>
+    /// <param name="count"></param>
+    public void AddEnemyDeathCount(int count)
+    {
+        EnemyDeathCount += count;
     }
 
     /// <summary>
