@@ -58,8 +58,10 @@ public class BattleInfomationWindow : TacticalMenu
     [Header("-----ログ-----")]
     [Header("ログのプレファブ")]
     [SerializeField] private AnalysisLog m_LogPrefab;
-    [Header("ログのプレファブ")]
+    [Header("ログの親")]
     [SerializeField] private Transform m_LogParent;
+    [Header("ログの横にいる教官")]
+    [SerializeField] private Image m_LogL_E_Tips;
 
     public List<AnalysisLog> LogList { get; private set; } = new List<AnalysisLog>();
 
@@ -184,17 +186,17 @@ public class BattleInfomationWindow : TacticalMenu
             validLogList.Add(LogType.PlayerCanon);
         }
 
-        if (enemyForce.Commander.OwnCulture.comBuff.buffTarget == enemyForce.ForceType)
+        if (enemyForce.Commander.OwnCulture.comBuff.buffTarget == enemyForce.ForceType) //敵の指揮官民族と軍団の相性がいい
         {
             validLogList.Add(LogType.EnemyCommanderCulture);
         }
 
-        if (enemyForce.Commander.OwnCharacteristic.buff.buffTarget == enemyForce.ForceType)
+        if (enemyForce.Commander.OwnCharacteristic.buff.buffTarget == enemyForce.ForceType) //敵の指揮官特性と軍団の相性がいい
         {
             validLogList.Add(LogType.EnemyCharacteristic);
         }
 
-        if (enemyForce.Commander.OwnCulture.solBuff.buffTarget == enemyForce.ForceType)
+        if (enemyForce.Commander.OwnCulture.solBuff.buffTarget == enemyForce.ForceType) //敵の兵士民族と軍団の相性がいい
         {
             validLogList.Add(LogType.EnemySoldierCulture);
         }
@@ -212,6 +214,9 @@ public class BattleInfomationWindow : TacticalMenu
 
     public void SetLog(List<LogData> list)
     {
+        var goodCount = 0;
+        var badCount = 0;
+
         for (int i = 0; i < LogList.Count; i++)
         {
             Destroy(LogList[i].gameObject);
@@ -222,9 +227,29 @@ public class BattleInfomationWindow : TacticalMenu
 
         for (int i = 0; i < 3; i++)
         {
-            var log = Instantiate(m_LogPrefab, m_LogParent);
-            log.SetLog(list[i]);
-            LogList.Add(log);
+            if (list.Count > i)
+            {
+                var log = Instantiate(m_LogPrefab, m_LogParent);
+                log.SetLog(list[i]);
+                if (list[i].isGood)
+                {
+                    goodCount++;
+                }
+                else
+                {
+                    badCount++;
+                }
+                LogList.Add(log);
+            }
+        }
+
+        if (goodCount >= badCount)  //良いログが悪いログの数以上
+        {
+            m_LogL_E_Tips.sprite = BattleSystemManager.Instance.L_E_TipsTextureDict[L_E_Tips.Happy];    //教官が喜んでいる画像に
+        }
+        else
+        {
+            m_LogL_E_Tips.sprite = BattleSystemManager.Instance.L_E_TipsTextureDict[L_E_Tips.Angry];    //教官が喜んでいる画像に
         }
     }
 

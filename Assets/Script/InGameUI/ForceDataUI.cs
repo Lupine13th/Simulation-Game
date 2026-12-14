@@ -47,28 +47,6 @@ public class ForceDataUI : MonoBehaviour
         ForceData = force;
         ForceData.SetLinkedUI(this);
         UpdateUI();
-        m_CommanderPortraitImage.sprite = force.Commander.Portrait;
-
-        m_CommanderPortraitImage.SetAllDirty();
-
-        for (int i = 0; i < m_CommanderPowerTextList.Count; i++)
-        {
-            switch (i)
-            {
-                case 0:
-                    m_CommanderPowerTextList[i].SetText(force.Commander.Attack.ToString());
-                    break;
-                case 1:
-                    m_CommanderPowerTextList[i].SetText(force.Commander.Defense.ToString());
-                    break;
-                case 2:
-                    m_CommanderPowerTextList[i].SetText(force.Commander.Logitics.ToString());
-                    break;
-                case 3:
-                    m_CommanderPowerTextList[i].SetText(force.Commander.Supply.ToString());
-                    break;
-            }
-        }
 
         var button = GetComponent<CustomButton>();  //ボタンを取得
 
@@ -89,6 +67,25 @@ public class ForceDataUI : MonoBehaviour
         m_DefenseText.SetText(ForceData.DefensePower.ToString());                   //防御力テキスト
         m_CountryFlagImage.sprite = ForceData.OwnerCountry.CountryFlag;             //国旗イメージ
         m_SoldierTypeImage.sprite = BattleSystemManager.Instance.SoldierTypeMarkList[(int)ForceData.ForceType]; //兵科イメージ
+        m_CommanderPortraitImage.sprite = ForceData.Commander.Portrait; //指揮官ポートレート
+        for (int i = 0; i < m_CommanderPowerTextList.Count; i++)        //指揮官ステータス
+        {
+            switch (i)
+            {
+                case 0:
+                    m_CommanderPowerTextList[i].SetText(ForceData.Commander.Attack.ToString());
+                    break;
+                case 1:
+                    m_CommanderPowerTextList[i].SetText(ForceData.Commander.Defense.ToString());
+                    break;
+                case 2:
+                    m_CommanderPowerTextList[i].SetText(ForceData.Commander.Logitics.ToString());
+                    break;
+                case 3:
+                    m_CommanderPowerTextList[i].SetText(ForceData.Commander.Supply.ToString());
+                    break;
+            }
+        }
 
         m_SoldiersGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Soldiers / (float)ForceData.MaxSoldiers) * kMaxGageWidth);
         m_MoraleGage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ((float)ForceData.Morale / (float)ForceData.MaxMorale) * kMaxGageWidth);
@@ -186,7 +183,7 @@ public class ForceDataUI : MonoBehaviour
                     m_BuffTextList[i].SetText(ForceData.Commander.OwnCharacteristic.buff.valueInfo);    //指揮官特性
                     if (ForceData.ForceType == ForceData.Commander.OwnCharacteristic.buff.buffTarget)   //適性があれば
                     {
-                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                        m_BuffTextBGList[i].color = Color.deepSkyBlue;
                     }
                     else
                     {
@@ -197,7 +194,7 @@ public class ForceDataUI : MonoBehaviour
                     m_BuffTextList[i].SetText(ForceData.Commander.OwnCulture.comBuff.valueInfo);    //指揮官民族
                     if (ForceData.ForceType == ForceData.Commander.OwnCulture.comBuff.buffTarget)   //適性があれば
                     {
-                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                        m_BuffTextBGList[i].color = Color.deepSkyBlue;
                     }
                     else
                     {
@@ -208,7 +205,7 @@ public class ForceDataUI : MonoBehaviour
                     m_BuffTextList[i].SetText(ForceData.SoldiersCulture.solBuff.valueInfo);    //兵士民族
                     if (ForceData.ForceType == ForceData.SoldiersCulture.solBuff.buffTarget)   //適性があれば
                     {
-                        m_BuffTextBGList[i].color = Color.aliceBlue;
+                        m_BuffTextBGList[i].color = Color.deepSkyBlue;
                     }
                     else
                     {

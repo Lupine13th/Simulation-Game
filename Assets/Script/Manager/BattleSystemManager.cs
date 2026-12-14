@@ -5,10 +5,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using Unity.VisualScripting;
-using System.ComponentModel.Design;
-
-
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -31,6 +27,14 @@ public enum EditState
 {
     None,
     Force
+}
+
+public enum L_E_Tips
+{
+    Default,
+    Angry,
+    Happy,
+    Count
 }
 
 public struct CultureData
@@ -119,6 +123,11 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public Dictionary<LogType, LogData> BattleAnalysisDict { get; private set; } = new Dictionary<LogType, LogData>();
 
     /// <summary>
+    /// L・E・ティップス教官のテクスチャ
+    /// </summary>
+    public Dictionary<L_E_Tips, Sprite> L_E_TipsTextureDict { get; private set; } = new Dictionary<L_E_Tips, Sprite>();
+
+    /// <summary>
     /// 部隊の指揮官の画像データリスト
     /// </summary>
     public List<Sprite> CommanderPortraitList { get; private set; } = new List<Sprite>();
@@ -184,7 +193,18 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             SoldierTypeMarkList.Add(await AddressableManager.Instance.LoadSpriteAsync(type));
         }
 
-        //----------指揮官の画像を読み取りEND----------
+        //----------兵種マークの画像を読み取りEND----------
+
+
+        //----------L・E・ティップス教官の画像を読み取り----------
+
+        for (int i = 0; i < (int)L_E_Tips.Count; i++)
+        {
+            string type = "L_E_Tips_" + ((L_E_Tips)i).ToString();
+            L_E_TipsTextureDict.Add((L_E_Tips)i, await AddressableManager.Instance.LoadSpriteAsync(type));
+        }
+
+        //----------L・E・ティップス教官の画像を読み取りEND----------
 
         FieldManager.Instance.StopTimeCount();
         m_TimeCounterUI.ChangeTimeImage(false);

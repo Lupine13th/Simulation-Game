@@ -23,6 +23,8 @@ public class ForcesMenu : TacticalMenu
     /// </summary>
     public bool FromWorldUiTrigger { get; private set; } = false;
 
+    private bool m_IsActiveFrame = true;
+
     /// <summary>
     /// ワールド軍団UIから取得するデータ
     /// </summary>
@@ -51,9 +53,14 @@ public class ForcesMenu : TacticalMenu
         }
     }
 
-    private void LateUpdate()
+    private void Update()
     {
-        RefreshForceMenu();
+        if (m_IsActiveFrame) 
+        {
+            RefreshForceMenu();
+        }
+
+        m_IsActiveFrame = !m_IsActiveFrame;
     }
 
     /// <summary>

@@ -637,6 +637,24 @@ public class FieldManager : SingletonManager<FieldManager>
                 force.SetBelongGroup(country.AttackingForceGroupDict[state]);           //軍団側に大軍団ポインタを与える
                 ModelManager.Instance.ChangeBattleModel(true, state, country, force.BelongGroup);   //国境沿いに侵攻アニメーションのモデルを配置
 
+                var attackingState = new List<State>(); //現在攻撃を何処から行っているか
+
+                foreach (var relatestate in country.RelateStateDict)
+                {
+                    if (relatestate.Key == state)   //攻撃するステートと合致した場合
+                    {
+                        foreach (var borderprov in relatestate.Value)   //そのステートの国境線のプロヴィンスのリストを取得
+                        {
+                            if (!attackingState.Contains(borderprov.province.OwnedState))    //既出のステートじゃなければ
+                            {
+                                attackingState.Add(borderprov.province.OwnedState);             //追加
+                            }
+                        }
+                    }
+                }
+
+                group.SetCurrentForcesAttacingStateList(attackingState);    //現在攻撃を何処から行っているかのリストに追加する
+
                 if (state.OwnedCountry == BattleSystemManager.Instance.PlayerCountry)   //もし進行先がプレイヤー勢力なら
                 {
                     NotificationManager.Instance.InstanciateTakeAttackNotice(country, state);   //通知ポップアップ生成
@@ -1022,6 +1040,12 @@ public class FieldManager : SingletonManager<FieldManager>
         }
     }
 
+    /// <summary>
+    /// pos座標の軍団が既に駐屯プロヴィンスとして登録されているか
+    /// </summary>
+    /// <param name="provDict"></param>
+    /// <param name="pos"></param>
+    /// <returns></returns>
     public bool SearchBorderProvinceData(Dictionary<State, List<ClickableProvinceData>> provDict, Vector2Int pos)
     {
         foreach (var provList in provDict.Values)

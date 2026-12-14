@@ -34,6 +34,11 @@ public class ForceGroup
     public State AttackingState { get; private set; }
 
     /// <summary>
+    /// 攻撃中の大軍団が何処のステートから攻撃してきているかのリスト
+    /// </summary>
+    public List<State> CurrentForcesAttacingStateList { get; private set; } = new List<State>();
+
+    /// <summary>
     /// 駐屯中のステート(攻撃している時はnull)
     /// </summary>
     public State GuardingState { get; private set; }
@@ -350,6 +355,26 @@ public class ForceGroup
         foreach (var force in backrowList)
         {
             ThisPlaceForceList.Add(force);
+        }
+    }
+
+    /// <summary>
+    /// 現在侵攻を行っている拠点(何処から侵攻しているか)をセット
+    /// </summary>
+    /// <param name="states"></param>
+    public void SetCurrentForcesAttacingStateList(List<State> states)
+    {
+        CurrentForcesAttacingStateList = states;
+    }
+
+    /// <summary>
+    /// 攻撃を行っていたステートへの撤退
+    /// </summary>
+    public void Retreat()
+    {
+        foreach (var force in ThisPlaceForceList)
+        {
+            FieldManager.Instance.SetForceOnState(CurrentForcesAttacingStateList[0], force);
         }
     }
 }

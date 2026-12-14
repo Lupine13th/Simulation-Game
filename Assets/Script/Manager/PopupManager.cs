@@ -26,11 +26,6 @@ public class PopupManager : SingletonManager<PopupManager>
         m_MainCamera = Camera.main;
     }
 
-    private void LateUpdate()
-    {
-        
-    }
-
     /// <summary>
     /// ステートポップアップをマウスの位置に生成
     /// </summary>

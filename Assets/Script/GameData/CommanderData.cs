@@ -81,7 +81,7 @@ public class CommanderData
     }
 
     /// <summary>
-    /// wŠö‚µ‚Ä‚¢‚éŒR’c‚ğİ’è
+    /// wŠö‚µ‚Ä‚¢‚éŒR’c‚ğ–³‚µ‚É
     /// </summary>
     /// <param name="force"></param>
     public void RemoveBelongForce()

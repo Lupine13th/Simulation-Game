@@ -248,6 +248,10 @@ public class Force
         {
             CurrentTargetState.Occupied(AttackPower, OwnerCountry, BelongGroup);     //ターゲットのステートで侵略されているメソッドを呼ぶ
         }
+        else    //どこか別の勢力によってターゲットのステートが狙われている場合
+        {
+            BelongGroup.Retreat();  //撤退を行う
+        }
     }
 
     /// <summary>
@@ -525,8 +529,32 @@ public class Force
     /// </summary>
     public void SetCommander(CommanderData data)
     {
+        var lateCom = Commander;    //前任の指揮官
+
+        if (Commander != null)  //ヌルチェック
+        {
+            Commander.RemoveBelongForce();
+        }
+
+        if (data.BelongForce != null)   //選択した指揮官がどこかに所属していれば
+        {
+            var belongForce = data.BelongForce;
+
+            belongForce.FireCommander();           //選択した指揮官をクビに
+            belongForce.SetCommander(Commander);   //もともとこの軍団にいた指揮官を持ってきた軍団に任命
+        }
+
         Commander = data;
         data.SetBelongForce(this);
+    }
+
+    /// <summary>
+    /// 指揮官をクビにする
+    /// </summary>
+    public void FireCommander()
+    {
+        Commander.RemoveBelongForce();
+        Commander = null;
     }
 
     /// <summary>
