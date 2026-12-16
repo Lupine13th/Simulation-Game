@@ -8,7 +8,7 @@ public class NotificationUI : MonoBehaviour
     {
         m_PopOutDeleteCount += Time.deltaTime;  //ŠÔ‚ğƒJƒEƒ“ƒg
 
-        if (m_PopOutDeleteCount > 10.0f)        //10•b‚½‚Á‚½‚ç
+        if (m_PopOutDeleteCount > 5.0f)        //10•b‚½‚Á‚½‚ç
         {
             Destroy(gameObject);                //íœ
         }

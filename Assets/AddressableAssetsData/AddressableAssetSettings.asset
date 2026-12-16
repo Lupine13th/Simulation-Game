@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: a5466a3993fb50849888df8ddde75e92
   m_currentHash:
     serializedVersion: 2
-    Hash: acf1b68d937da5ceddea016f9a6108a1
+    Hash: 57084482a98e1f26aef0eefb54753581
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_CatalogRequestsTimeout: 0
@@ -107,6 +107,8 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - Loading
+    - Leader
+    - Commander
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 968adffada9c9be4ea3577c0ead68dff, type: 2}

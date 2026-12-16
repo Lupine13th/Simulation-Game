@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using System.Xml.Schema;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ForcesMenu : TacticalMenu
 {
     [Header("軍団の親")]
     [SerializeField] private Transform m_ListContent;
-    [Header("複数選択ボタン")]
+    [Header("複数選択ボタンテキスト")]
     [SerializeField] private TextMeshProUGUI m_MultipleSelectButtonText;
+    [Header("複数選択ボタン")]
+    [SerializeField] private Button m_MultipleSelectButton;
     [Header("軍団UIプレファブ")]
     [SerializeField] private ForceDataUI m_ForcePrehab;
     [Header("軍団UIプレファブ(ハードコア)")]
@@ -24,6 +27,7 @@ public class ForcesMenu : TacticalMenu
     public bool FromWorldUiTrigger { get; private set; } = false;
 
     private bool m_IsActiveFrame = true;
+    private int m_CurrentSelectingCount = 0;
 
     /// <summary>
     /// ワールド軍団UIから取得するデータ
@@ -114,6 +118,17 @@ public class ForcesMenu : TacticalMenu
 
         m_MultipleSelectButtonText.SetText("現在選択中の軍団(" + selectCount.ToString() + ")を配置換え");
 
+        m_CurrentSelectingCount= selectCount;
+
+        if (m_CurrentSelectingCount == 0)
+        {
+            m_MultipleSelectButton.gameObject.SetActive(false);
+        }
+        else
+        {
+            m_MultipleSelectButton.gameObject.SetActive(true);
+        }
+
         for (int i = 0; i < garbageList.Count; i++)
         {
             Destroy(garbageList[i].gameObject);     //オブジェクト削除
@@ -126,6 +141,11 @@ public class ForcesMenu : TacticalMenu
     /// </summary>
     public void OpenOrderMenuInMultipleButton()
     {
+        if (m_CurrentSelectingCount == 0)
+        {
+            return;
+        }
+
         var list = new List<Force>();       //選択中の軍団リスト
 
         foreach (var ui in ForceUIList)
@@ -138,6 +158,17 @@ public class ForcesMenu : TacticalMenu
 
         FieldManager.Instance.GetBorderAndStateData(BattleSystemManager.Instance.PlayerCountry);//国境と自ステートをハイライト
         BattleSystemManager.Instance.OpenOrderMenu(list);                                       //命令メニュー出現＆Manager内での編集ステートを変更
+    }
+
+    /// <summary>
+    /// -----ボタン用-----全ての軍団を選択状態にする
+    /// </summary>
+    public void SetSelectAll()
+    {
+        foreach (var ui in ForceUIList)
+        {
+            ui.SelectingOn();
+        }
     }
 
     public void OpenEnlistMenu()
@@ -231,7 +262,7 @@ public class ForcesMenu : TacticalMenu
     /// 
     /// </summary>
     /// <param name="group"></param>
-    public void GetDataFromWorlldUI(ForceGroup group)
+    public void GetDataFromWorldUI(ForceGroup group)
     {
         FromWorldUiTrigger = true;
 

@@ -34,6 +34,8 @@ public class InventryUI : MonoBehaviour
 
     [Header("プレイヤー勢力の国旗イメージ")]
     [SerializeField] private Image m_PlayerCountryFlagImage;
+    [Header("プレイヤー勢力の国旗イメージ")]
+    [SerializeField] private CustomButton m_FlagButton;
 
     private const float kMaxBarWidth = 400f;
 
@@ -41,6 +43,9 @@ public class InventryUI : MonoBehaviour
     {
         m_PlayerCountryNameText.SetText(BattleSystemManager.Instance.PlayerCountry.CountryName);
         m_PlayerCountryFlagImage.sprite = BattleSystemManager.Instance.PlayerCountry.CountryFlag;
+
+        m_FlagButton.onClick.AddListener(() => BattleSystemManager.Instance.SetSelectingState(FieldManager.Instance.StateList[BattleSystemManager.Instance.PlayerCountry.CapitalStateID]));
+        m_FlagButton.onClick.AddListener(() => BattleSystemManager.Instance.OpenCountryMenu());
     }
 
     public void UpdateUI(InventryUIContainer container)

@@ -17,6 +17,10 @@ public class BattleInfomationWindow : TacticalMenu
     [SerializeField] private Image m_PlayerPortraitImage;
     [Header("敵ポートレート")]
     [SerializeField] private Image m_EnemyPortraitImage;
+    [Header("プレイヤー兵士イメージ")]
+    [SerializeField] private Image m_PlayerSoldiersImage;
+    [Header("敵兵士イメージ")]
+    [SerializeField] private Image m_EnemySoldiersImage;
 
     [Header("プレイヤー指揮官攻撃")]
     [SerializeField] private TextMeshProUGUI m_PlayerCommanderAttackText;
@@ -67,7 +71,7 @@ public class BattleInfomationWindow : TacticalMenu
 
     private const float kMaxPlayerGageWidth = 580f;
 
-    private WorldSpaceUI_Battle m_SelectingBattle; 
+    private WorldSpaceUI_Battle m_SelectingBattle;
 
     public void Init(WorldSpaceUI_Battle selectBattle)
     {
@@ -115,6 +119,9 @@ public class BattleInfomationWindow : TacticalMenu
 
         m_PlayerPortraitImage.sprite = playerForce.Commander.Portrait;  //ポートレート割り当て
         m_EnemyPortraitImage.sprite = playerForce.Commander.Portrait;
+
+        m_PlayerSoldiersImage.sprite = BattleSystemManager.Instance.SoldiersTextureDict[playerForce.ForceType]; //兵士テクスチャも割り当て
+        m_EnemySoldiersImage.sprite = BattleSystemManager.Instance.SoldiersTextureDict[enemyForce.ForceType];   //兵士テクスチャも割り当て
 
         var totalPlayerDamageDealt = currentPLog.damage;
         var totalEnemyDamageDealt = currentPLog.takenDamage;

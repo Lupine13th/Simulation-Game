@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 
 public enum MasterData
@@ -609,12 +611,21 @@ public class AddressableManager : SingletonManager<AddressableManager>
         return default;
     }
 
-    public int GetTextureCount(string folderPath)
+    public async Task<int> GetAddressableTextureCountAsync(object keyOrLabel)
     {
-        string[] searchFolders = new string[] { folderPath };
-        string[] guids = AssetDatabase.FindAssets("t:Texture2D", searchFolders);
+        AsyncOperationHandle<IList<IResourceLocation>> handle =
+            Addressables.LoadResourceLocationsAsync(keyOrLabel, typeof(Texture2D));
 
-        return guids.Length;
+        await handle.Task;
+
+        int count = 0;
+        if (handle.Status == AsyncOperationStatus.Succeeded && handle.Result != null)
+        {
+            count = handle.Result.Count;
+        }
+
+        Addressables.Release(handle);
+        return count;
     }
 
     /// <summary>

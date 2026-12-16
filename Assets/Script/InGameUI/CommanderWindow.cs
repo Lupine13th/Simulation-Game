@@ -91,11 +91,14 @@ public class CommanderWindow : TacticalMenu
             return;
         }
 
-        if (player.ChangeFund(-1000))    //1000円支払う
+        /*if (player.ChangeFund(-1000))    //1000円支払う
         {
             player.InstantiateRandomCommander();     //指揮官生成
             SetCommandersData(player.CommanderList); //リスト更新
-        }
+        }*/
+
+        player.InstantiateRandomCommander();     //指揮官生成
+        SetCommandersData(player.CommanderList); //リスト更新
 
         SetRecruitText();
     }

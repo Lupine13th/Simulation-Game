@@ -188,18 +188,19 @@ public class PlayerData : MonoBehaviour
         switch (MostValuableAction())
         {
             case AIActionType.Enlist:   //最も有効な行動が「徴兵」ならば
-                if (CountryData.Fund > 4000 && CountryData.Resource > 2000)
+
+                int soldiers = 1000;
+                ForceData force = BattleSystemManager.Instance.SetEnlistData(ForceType.Infantry);
+
+                if (CountryData.Fund > force.FundCost * soldiers && CountryData.Resource > force.ResourceCost * soldiers)
                 {
-                    int soldiers = 1000;
-
-                    ForceData force = BattleSystemManager.Instance.SetEnlistData(ForceType.Infantry);
-
                     force.Soldiers = soldiers;                  //兵数セット
                     force.OwnerCountry = CountryData;    //所有勢力をセット
 
                     if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
                     {
                         force.Culture = BattleSystemManager.Instance.CultureDataDict[CountryData.MainCountryCulture]; //主要民族の兵士のみ
+                        force.Commander = CountryData.InstantiateRandomCommander(); //ランダムな指揮官
                     }
 
                     CountryData.Enlist(force);

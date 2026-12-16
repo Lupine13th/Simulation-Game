@@ -96,6 +96,7 @@
     <Compile Include="Assets\Script\InGameUI\ForceDataUI.cs" />
     <Compile Include="Assets\Script\Manager\WorldUIManager.cs" />
     <Compile Include="Assets\Script\InGameUI\StateMenu.cs" />
+    <Compile Include="Assets\Script\InGameUI\TipsMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\BuildingButton.cs" />
     <Compile Include="Assets\UniGif\UniGifDecoder.cs" />
     <Compile Include="Assets\Script\Manager\FieldManager.cs" />

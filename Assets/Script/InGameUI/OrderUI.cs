@@ -6,6 +6,7 @@ public class OrderUI : MonoBehaviour
 {
     [SerializeField] private CustomButton m_OrderButton;
     [SerializeField] private TextMeshProUGUI m_ButtonText;
+    [SerializeField] private TextMeshProUGUI m_CurrentSoldierText;
 
     public ForcePositionType PosType { get; private set; }
     public State TargetState { get; private set; }

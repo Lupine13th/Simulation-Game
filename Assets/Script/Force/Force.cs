@@ -490,9 +490,18 @@ public class Force
     /// </summary>
     public void HealSoldier1Per()
     {
-        Soldiers += MaxSoldiers / 100;
+        var soldier1Percent = (int)((float)MaxSoldiers / 100.0f);
 
-        if (Soldiers > MaxSoldiers)
+        if (Soldiers + soldier1Percent <= MaxSoldiers)
+        {
+            Soldiers += soldier1Percent;
+            if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+            {
+                OwnerCountry.ChangeCulturePopulationValue(-soldier1Percent, SoldiersCulture.type);
+            }
+            
+        }
+        else
         {
             Soldiers = MaxSoldiers;
         }

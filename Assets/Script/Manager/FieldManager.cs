@@ -502,9 +502,11 @@ public class FieldManager : SingletonManager<FieldManager>
         {
             case false:
                 PlayTimeCount();
+                BattleSystemManager.Instance.TimeCounterUI.ChangeTimeImage(true);
                 break;
             case true:
                 StopTimeCount();
+                BattleSystemManager.Instance.TimeCounterUI.ChangeTimeImage(false);
                 break;
         }
     }
@@ -655,7 +657,7 @@ public class FieldManager : SingletonManager<FieldManager>
 
                 group.SetCurrentForcesAttacingStateList(attackingState);    //現在攻撃を何処から行っているかのリストに追加する
 
-                if (state.OwnedCountry == BattleSystemManager.Instance.PlayerCountry)   //もし進行先がプレイヤー勢力なら
+                if (state.OwnedCountry == BattleSystemManager.Instance.PlayerCountry && force.IsEnemyAttackingThisForcePlace(state.OwnedCountry) == null)   //進行先がプレイヤー勢力で国境に軍隊がいなければ
                 {
                     NotificationManager.Instance.InstanciateTakeAttackNotice(country, state);   //通知ポップアップ生成
                 }

@@ -37,6 +37,8 @@ public enum L_E_Tips
     Count
 }
 
+
+
 public struct CultureData
 {
     public Culture type;
@@ -128,6 +130,11 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public Dictionary<L_E_Tips, Sprite> L_E_TipsTextureDict { get; private set; } = new Dictionary<L_E_Tips, Sprite>();
 
     /// <summary>
+    /// 兵士のテクスチャ辞書型
+    /// </summary>
+    public Dictionary<ForceType, Sprite> SoldiersTextureDict { get; private set; } = new Dictionary<ForceType, Sprite>();
+
+    /// <summary>
     /// 部隊の指揮官の画像データリスト
     /// </summary>
     public List<Sprite> CommanderPortraitList { get; private set; } = new List<Sprite>();
@@ -167,7 +174,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         //----------指揮官の画像を読み取り----------
 
-        int maxIndex = AddressableManager.Instance.GetTextureCount(kCommanderPortraitFolderPath);
+        int maxIndex = await AddressableManager.Instance.GetAddressableTextureCountAsync("Commander");
 
         for (int i = 0; i < maxIndex; i++)
         {
@@ -206,6 +213,17 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         //----------L・E・ティップス教官の画像を読み取りEND----------
 
+
+        //----------兵士の画像を読み取り----------
+
+        for (int i = 0; i < (int)ForceType.Tank; i++)
+        {
+            string type = "BattleAnimation_" + ((ForceType)i).ToString();
+            SoldiersTextureDict.Add((ForceType)i, await AddressableManager.Instance.LoadSpriteAsync(type));
+        }
+
+        //----------兵士の画像を読み取りEND----------
+
         FieldManager.Instance.StopTimeCount();
         m_TimeCounterUI.ChangeTimeImage(false);
 
@@ -223,7 +241,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         if (Input.GetKeyDown(KeyCode.P))
         {
-            EditorApplication.isPaused = !EditorApplication.isPaused;
+            //EditorApplication.isPaused = !EditorApplication.isPaused;
         }
 
         if (Input.GetKeyDown(KeyCode.Tab))    //TAB入力
@@ -636,7 +654,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         if (MenuDict[MenuType.Forces] is ForcesMenu menu)
         {
-            menu.GetDataFromWorlldUI(group);
+            menu.GetDataFromWorldUI(group);
         }
 
         MenuDict[MenuType.Forces].Init();
@@ -697,6 +715,15 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             menu.SetCommandersData(PlayerCountry.CommanderList);    //指揮官メニューにデータ入力
             menu.SetRecruitText();
         }
+    }
+
+    /// <summary>
+    /// 選択中のステートをセット
+    /// </summary>
+    public void SetSelectingState(State state)
+    {
+        SelectingState = state;
+        SelectingCountry = state.OwnedCountry;
     }
 
     public void CloseTacticalMenu()

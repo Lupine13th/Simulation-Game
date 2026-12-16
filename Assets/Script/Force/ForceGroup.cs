@@ -1,7 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
-using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
-using static UnityEngine.Rendering.DebugUI.Table;
 
 public enum BattleResult
 {

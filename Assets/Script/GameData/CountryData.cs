@@ -52,11 +52,6 @@ public class CountryData
     public int AllResource { get; private set; }
 
     /// <summary>
-    /// 最大総人口
-    /// </summary>
-    public int MaxPopulation { get; private set; }
-
-    /// <summary>
     /// 現在の総人口
     /// </summary>
     public int Population { get; private set; }
@@ -319,8 +314,8 @@ public class CountryData
     /// <returns></returns>
     public async Task<Sprite> GetRandomLeader()
     {
-        int maxIndex = AddressableManager.Instance.GetTextureCount(kLeaderPortraitFolderPath);
-        int randomIndex = Random.Range(0, maxIndex - 1);
+        int maxIndex = await AddressableManager.Instance.GetAddressableTextureCountAsync("Leader");
+        int randomIndex = Random.Range(0, maxIndex);
         string leaderId = "Leader" + randomIndex;
         return await AddressableManager.Instance.LoadSpriteAsync(leaderId);
     }
@@ -366,14 +361,14 @@ public class CountryData
 
         Fund -= data.FundCost * data.Soldiers;          //資金消費
         Resource -= data.ResourceCost * data.Soldiers;  //資源消費
-        Population -= data.Soldiers;                    //人口消費
 
         if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
         {
-            if (BattleSystemManager.Instance.PlayerCountry == this)
-            {
-                CulturePopulationDict[data.Culture.type] -= data.Soldiers;
-            }
+            ChangeCulturePopulationValue(-data.Soldiers, data.Culture.type);
+        }
+        else
+        {
+            ChangePopulationValue(-data.Soldiers);
         }
 
 
@@ -531,10 +526,10 @@ public class CountryData
             switch (result)    
             {
                 case BattleResult.Win:                  //この一日は勝利
-                    force.GetListHead().HealMorale(10); //士気が10回復する
+                    force.GetListHead().HealMorale(30); //士気が30回復する
                     break;
                 case BattleResult.Lose:                 //この一日は敗北
-                    force.GetListHead().Damaged10Per(); //10パーセントの兵数を失う
+                    force.GetListHead().DamagedMorale(10); //10パーセントの士気を失う
                     break;
                 default:
                     break;
@@ -550,26 +545,7 @@ public class CountryData
 
         foreach (var force in GuardingForceGroupDict.Values.ToArray())  //防御部隊の処理
         {
-            var result = force.CheckBattleResultOnDate();   //前日の全戦闘の結果を出す
-
-            switch (result)    //前日の全戦闘の結果を出す
-            {
-                case BattleResult.Win:                  //この一日は勝利
-                    force.GetListHead().HealMorale(10); //士気が10回復する
-                    break;
-                case BattleResult.Lose:                 //この一日は敗北
-                    force.GetListHead().Damaged10Per(); //10パーセントの兵数を失う
-                    break;
-                default:
-                    break;
-            }
-
-            if (WorldUIManager.Instance.ForceUIDict.ContainsKey(force) && (result == BattleResult.Win || result == BattleResult.Lose))  //nullチェック&勝ちか負けの時だけ
-            {
-                WorldUIManager.Instance.ForceUIDict[force].SetResultText(result);   //この軍団用のUI
-            }
-
-            force.ResetBattleResult();
+            force.ResetBattleResult();  //戦闘履歴のリセットだけでいい
         }
 
         //====================「兵力」に関する情報の更新===================
@@ -814,12 +790,13 @@ public class CountryData
     {
         var statePop = state.Population;
 
-        MaxPopulation += statePop;
-        Population += statePop;
-
         if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
         {
-            CulturePopulationDict[state.StateCulture] += statePop;
+            ChangeCulturePopulationValue(statePop, state.StateCulture);
+        }
+        else
+        {
+            ChangePopulationValue(statePop);
         }
     }
 
@@ -830,22 +807,13 @@ public class CountryData
     {
         var statePop = state.Population;
 
-        MaxPopulation -= statePop;
-        Population -= statePop;
-
-        if (Population < 0)
-        {
-            Population = 0;
-        }
-
         if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
         {
-            CulturePopulationDict[state.StateCulture] -= statePop;
-
-            if (CulturePopulationDict[state.StateCulture] < 0)
-            {
-                CulturePopulationDict[state.StateCulture] = 0;
-            }
+            ChangeCulturePopulationValue(-statePop, state.StateCulture);
+        }
+        else
+        {
+            ChangePopulationValue(-statePop);
         }
     }
 
@@ -941,6 +909,52 @@ public class CountryData
         data.SetPortrait(BattleSystemManager.Instance.PlayerCountry.GetRandomCommanderPortrait());       //ランダムなポートレートを割り当て
         CommanderList.Add(data);
         return data;
+    }
+
+    /// <summary>
+    /// 人口値を変更(実際に変更した値を返す)
+    /// </summary>
+    /// <param name="value"></param>
+    /// <returns></returns>
+    public int ChangePopulationValue(int value)
+    {
+        var returnvalue = value;    //実際に変わった値
+        var latePop = Population;   //変更前の人口
+
+        if (Population + value < 0)    //0未満になる場合
+        {
+            Population = 0;
+            returnvalue = latePop;
+        }
+        else
+        {
+            Population += value;
+        }
+
+        return returnvalue;
+    }
+
+    /// <summary>
+    /// 民族ごとの人口値を変更(実際に変更した値を返す)
+    /// </summary>
+    /// <param name="value"></param>
+    /// <returns></returns>
+    public int ChangeCulturePopulationValue(int value, Culture culture)
+    {
+        var returnvalue = ChangePopulationValue(value);    //実際に変わった値
+        var latePop = CulturePopulationDict[culture];   //変更前の人口
+
+        if (CulturePopulationDict[culture] + returnvalue < 0)    //0未満になる場合
+        {
+            CulturePopulationDict[culture] = 0;
+            returnvalue = latePop;
+        }
+        else
+        {
+            CulturePopulationDict[culture] += value;
+        }
+
+        return returnvalue;
     }
 }
 

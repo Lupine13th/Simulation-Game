@@ -261,6 +261,11 @@ public class EnlistMenu : TacticalMenu
             SetActiveWarning(EnlistMenuWarning.Resource);
             return;
         }
+        else if (SelectingCommander == null)    //ŽwŠöŠ¯‚ª”C–½‚³‚ê‚Ä–³‚¯‚ê‚Î
+        {
+            SetActiveWarning(EnlistMenuWarning.Commander);
+            return;
+        }
 
         CountryData countryData = BattleSystemManager.Instance.PlayerCountry;
 

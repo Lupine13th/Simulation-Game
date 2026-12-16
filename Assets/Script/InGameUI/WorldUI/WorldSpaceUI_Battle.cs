@@ -1,4 +1,3 @@
-using Mono.Cecil;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,10 +95,16 @@ public class WorldSpaceUI_Battle : MonoBehaviour
 
     public void UpdateUI()
     {
+        if (EnemyForceGroup == null || PlayerForceGroup == null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         var playerCountry = BattleSystemManager.Instance.PlayerCountry;
         var enemyCountry = EnemyForceGroup.GetListHead().OwnerCountry;
 
-        if (enemyCountry == null || PlayerForceGroup == null || EnemyForceGroup == null)
+        if (enemyCountry == null || PlayerForceGroup == null)
         {
             Destroy(gameObject);
             return;
