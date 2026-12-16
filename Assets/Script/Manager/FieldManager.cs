@@ -826,6 +826,8 @@ public class FieldManager : SingletonManager<FieldManager>
             {
                 foreach (var prov in state.ProvinceList)
                 {
+                    prov.ResetCurrentColorInEditMode(); //ステートの色変更情報が前に編集メニューを展開したときのままになっている為リセット
+
                     if (BorderProvinceDict.ContainsValue(prov))  //国境プロヴィンスは国境として登録
                     {
                         foreach (var nState in prov.NeighberStateList)  //そのプロヴィンスが隣接しているステートの数分、回す(複数のステートと隣接している場合にしっかりとUIとデータに反映するため)

@@ -116,7 +116,7 @@ public class ForcesMenu : TacticalMenu
             }
         }
 
-        m_MultipleSelectButtonText.SetText("現在選択中の軍団(" + selectCount.ToString() + ")を配置換え");
+        m_MultipleSelectButtonText.SetText("現在選択中(" + selectCount.ToString() + ")の");
 
         m_CurrentSelectingCount= selectCount;
 

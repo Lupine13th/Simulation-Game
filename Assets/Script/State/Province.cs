@@ -72,6 +72,11 @@ public class Province : MonoBehaviour
         m_OutSideProvince = t;
     }
 
+    public void ResetCurrentColorInEditMode()
+    {
+        CurrentColorInEditMode = StateColorType.Selecting;
+    }
+
     /// <summary>
     /// このプロヴィンスの色を変更(好きな色)
     /// </summary>
