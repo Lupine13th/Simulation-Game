@@ -26,7 +26,8 @@ public enum EnlistMenuWarning
     Fund,
     Resource,
     Both,
-    Commander
+    Commander,
+    SoldierZero
 }
 
 public class EnlistMenu : TacticalMenu
@@ -266,6 +267,11 @@ public class EnlistMenu : TacticalMenu
             SetActiveWarning(EnlistMenuWarning.Commander);
             return;
         }
+        else if (SoldierValue == 0)
+        {
+            SetActiveWarning(EnlistMenuWarning.SoldierZero);
+            return;
+        }
 
         CountryData countryData = BattleSystemManager.Instance.PlayerCountry;
 
@@ -416,6 +422,9 @@ public class EnlistMenu : TacticalMenu
                 break;
             case EnlistMenuWarning.Commander:
                 m_WarningText.SetText("wŠöŠ¯‚ª”C–½‚³‚ê‚Ä‚¢‚Ü‚¹‚ñ");
+                break;
+            case EnlistMenuWarning.SoldierZero:
+                m_WarningText.SetText("•º”‚ª‚O‚Å‚·");
                 break;
         }
 
