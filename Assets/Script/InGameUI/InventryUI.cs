@@ -44,7 +44,7 @@ public class InventryUI : MonoBehaviour
         m_PlayerCountryNameText.SetText(BattleSystemManager.Instance.PlayerCountry.CountryName);
         m_PlayerCountryFlagImage.sprite = BattleSystemManager.Instance.PlayerCountry.CountryFlag;
 
-        m_FlagButton.onClick.AddListener(() => BattleSystemManager.Instance.SetSelectingState(FieldManager.Instance.StateList[BattleSystemManager.Instance.PlayerCountry.CapitalStateID]));
+        m_FlagButton.onClick.AddListener(() => BattleSystemManager.Instance.SetSelectingCountry(BattleSystemManager.Instance.PlayerCountry));
         m_FlagButton.onClick.AddListener(() => BattleSystemManager.Instance.OpenCountryMenu());
     }
 

@@ -70,10 +70,12 @@
     <Compile Include="Assets\Script\Manager\AudioManager.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\NotificationUI.cs" />
     <Compile Include="Assets\Script\InGameUI\Popup\Popup.cs" />
+    <Compile Include="Assets\Script\InGameUI\TacticalMenuBase.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\TakeAttackNotificationUI.cs" />
     <Compile Include="Assets\UniGif\UniGifConst.cs" />
     <Compile Include="Assets\Script\InGameUI\LoadingCanvas.cs" />
     <Compile Include="Assets\Script\State\Province.cs" />
+    <Compile Include="Assets\Script\InGameUI\TacticalMenu\TacticalMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\BattleInfomationWindow\BattleInfomationWindow.cs" />
     <Compile Include="Assets\Script\InGameUI\DiplomacyMenu.cs" />
     <Compile Include="Assets\UniGif\Example\Script\Utility\UniGifImageAspectController.cs" />
@@ -119,6 +121,7 @@
     <Compile Include="Assets\Script\InGameUI\BuildingUI.cs" />
     <Compile Include="Assets\Script\InGameUI\OrderMenuStateInfo.cs" />
     <Compile Include="Assets\Script\Manager\AddressableManager.cs" />
+    <Compile Include="Assets\Script\InGameUI\TacticalMenu\LabelButton.cs" />
     <Compile Include="Assets\Script\Force\ForceGroup.cs" />
     <Compile Include="Assets\Script\InGameUI\EnlistMenu.cs" />
     <Compile Include="Assets\Script\Manager\SingletonManager.cs" />
@@ -126,7 +129,6 @@
     <Compile Include="Assets\Script\InGameUI\OrderUI.cs" />
     <Compile Include="Assets\Script\Manager\ModelManager.cs" />
     <Compile Include="Assets\UniGif\UniGifFormatter.cs" />
-    <Compile Include="Assets\Script\InGameUI\TacticalMenu.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />

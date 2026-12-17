@@ -469,16 +469,12 @@ public class CountryData
         {
             currentAllSoldiers += force.AllSoldier;     //軍団ごとの値を入力
 
-            if (force.AttackingState != null)           //現在侵略中のステートがあれば
+            if (force.AttackingState != null && !force.InBattle)        //戦闘を行ったフラグを削除)           //現在侵略中のステートがあれば
             {
                 force.GetListHead().Conquest();         //先頭の軍団に侵略を行わせる
             }
-            else
-            {
-                force.SetInBattle(false);         //戦闘を行ったフラグを削除
-            }
 
-            if (!force.InBattle)                 //この時間に戦闘を行っていない
+            if (!force.InBattle)                    //この時間に戦闘を行っていない
             {
                 force.HealAllForces();                  //全部隊回復
             }
@@ -509,6 +505,22 @@ public class CountryData
         }
 
         //====================「AI思考」の更新===================
+    }
+
+    /// <summary>
+    /// UpdateCountryDataOnHourの後に起きて欲しいこと
+    /// </summary>
+    public void LateUpdateCountryDataOnHour()
+    {
+        foreach (var force in AttackingForceGroupDict.Values.ToArray()) //攻撃部隊の処理
+        {
+            force.SetInBattle(false);
+        }
+
+        foreach (var force in GuardingForceGroupDict.Values.ToArray()) //攻撃部隊の処理
+        {
+            force.SetInBattle(false);
+        }
     }
 
 
@@ -955,6 +967,48 @@ public class CountryData
         }
 
         return returnvalue;
+    }
+
+    /// <summary>
+    /// このステートに対する命令を行っている大軍団
+    /// </summary>
+    /// <param name="state"></param>
+    /// <returns></returns>
+    public ForceGroup GetThisOrderGroup(State state)
+    {
+        foreach (var force in ForceList)
+        {
+            if (force.CurrentTargetState == state)
+            {
+                return force.BelongGroup;
+            }
+            else if (force.CurrentGuarrisonState == state)
+            {
+                return force.BelongGroup;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// この相手勢力が自勢力に対しての国境にどれだけ軍団を置いているか
+    /// </summary>
+    /// <param name="enemy"></param>
+    /// <returns></returns>
+    public int GetThisEnemysBorderSoldiers(CountryData enemy)
+    {
+        var frontSoldiers = 0;
+
+        foreach (var relateState in enemy.RelateStateDict.Keys) //敵の抱えている国境を取得
+        {
+            if (relateState.OwnedCountry == this)   //この勢力に対する国境を発見
+            {
+                frontSoldiers += GetThisOrderGroup(relateState).AllSoldier;
+            }
+        }
+
+        return frontSoldiers;
     }
 }
 

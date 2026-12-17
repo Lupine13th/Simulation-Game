@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class TacticalMenu : MonoBehaviour
+public class TacticalMenuBase : MonoBehaviour
 {
     public virtual void Init()
     {

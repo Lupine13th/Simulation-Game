@@ -346,8 +346,8 @@ public class Force
                 ownDamage *= enemySoldiersCorrection;   //軍量による補正値
                 enemyDamage *= thisSoldiersCorrection;  //軍量による補正値
 
-                ownDamage /= 10;
-                enemyDamage /= 10;
+                ownDamage /= 5;
+                enemyDamage /= 5;
 
                 if (ownDamage < 0)
                 {
@@ -368,8 +368,8 @@ public class Force
                 ownDamage *= enemySoldiersCorrection;   //軍量による補正値
                 enemyDamage *= thisSoldiersCorrection;  //軍量による補正値
 
-                ownDamage /= 10;
-                enemyDamage /= 10;
+                ownDamage /= 5;
+                enemyDamage /= 5;
 
                 if (ownDamage < 0)
                 {
@@ -388,6 +388,7 @@ public class Force
         enemyForce.Damaged((int)enemyDamage + (int)enemySupportDamage);
 
         AddBattleLog((int)ownDamage, (int)enemyDamage, (thisForceDice, thisForceDefenceDice), (enemyForceDice, enemyForceDefenceDice), Commander);
+        enemyForce.AddBattleLog((int)enemyDamage, (int)ownDamage, (enemyForceDice, enemyForceDefenceDice), (thisForceDice, thisForceDefenceDice), enemyForce.Commander);
 
 
         //Debug.Log(ForcesName + "へ" + ownDamage +"ダメージ　　　　　" + enemyForce.ForcesName + "へ" + enemyDamage + "ダメージ");
@@ -430,8 +431,16 @@ public class Force
 
             if (Commander != null)
             {
-                Commander.Injure();
-                Commander.RemoveBelongForce();
+                if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+                {
+                    Commander.Injure();
+                    Commander.RemoveBelongForce();
+                }
+                else
+                {
+                    Commander.RemoveBelongForce();
+                    OwnerCountry.CommanderList.Remove(Commander);
+                }
             }
                 
             OwnerCountry.ForceList.Remove(this);            //勢力のリストからも削除

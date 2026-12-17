@@ -54,7 +54,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public struct MenuData
     {
         public MenuType type;
-        public TacticalMenu menu;
+        public TacticalMenuBase menu;
     }
 
     
@@ -93,8 +93,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public InventryUI InventryUI => m_InventryUI;
 
     public TimeCounterUI TimeCounterUI => m_TimeCounterUI;
-
-    public State SelectingState { get; private set; }
     public List<Force> CurrentEditingForceList { get; private set; } = new List<Force>();
     public CountryData SelectingCountry { get; private set; }
     public CountryData PlayerCountry { get; private set; }
@@ -103,7 +101,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
     private State CurrentSelectingStateBorder;
 
-    public Dictionary<MenuType, TacticalMenu> MenuDict { get; private set; } = new Dictionary<MenuType, TacticalMenu>();
+    public Dictionary<MenuType, TacticalMenuBase> MenuDict { get; private set; } = new Dictionary<MenuType, TacticalMenuBase>();
 
     /// <summary>
     /// 指揮官特性データ
@@ -431,8 +429,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                 default:
                     break;
                 case MouseButton.Left:                             //=========================右クリック時==========================
-                    if (SelectingState != null) SelectingState.ResetStateColor();   //選択ステートの色をリセット
-
                     selectingProvince = hit.collider.GetComponent<Province>();      //クリックしたプロヴィンス
 
                     PopupManager.Instance.InstantiateStatePopupOnMousePosition(selectingProvince.OwnedState);   //ステート用ポップアップを生成
@@ -440,11 +436,13 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                 case MouseButton.Right:                              //=========================左クリック時==========================
                     if (hit.collider.GetComponent<Province>().OwnedState.OwnedCountry == null) return;
 
-                    if (SelectingState != null) SelectingState.ResetStateColor();   //選択ステートの色をリセット
+                    if (SelectingCountry != null)   //既に選択済みの勢力があれば
+                    {
+                        ChangeOwnedAllStateColor(SelectingCountry, SelectingCountry.CountryColor);
+                    }
 
                     selectingProvince = hit.collider.GetComponent<Province>();      //クリックしたプロヴィンス
-                    SelectingState = selectingProvince.OwnedState;                  //選択ステートに設定
-                    SelectingCountry = SelectingState.OwnedCountry;
+                    SelectingCountry = selectingProvince.OwnedState.OwnedCountry;
                     OpenCountryMenu();                                              //勢力メニューオープン
                     break;
             }
@@ -620,6 +618,9 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         MenuDict[menu].Init();                      //メニューの準備をさせる
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
     public void OpenCountryMenu()
     {
         OpenTacticalMenu();  //戦術メニューオープン
@@ -642,11 +643,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// <param name="group"></param>
     public void OpenForcesMenuFromUI(ForceGroup group)
     {
-        if (SelectingState == null)
-        {
-            SelectingState = FieldManager.Instance.StateList[PlayerCountry.CapitalStateID];
-            SelectingCountry = PlayerCountry;
-        }
+        SelectingCountry = PlayerCountry;
 
         OpenTacticalMenu();  //戦術メニューオープン
         ResetAllMenu();
@@ -718,12 +715,11 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     }
 
     /// <summary>
-    /// 選択中のステートをセット
+    /// 選択中の勢力をセット
     /// </summary>
-    public void SetSelectingState(State state)
+    public void SetSelectingCountry(CountryData country)
     {
-        SelectingState = state;
-        SelectingCountry = state.OwnedCountry;
+        SelectingCountry = country;
     }
 
     public void CloseTacticalMenu()
@@ -731,12 +727,11 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         ResetAllMenu();
         m_TacticalMenu.gameObject.SetActive(false); //戦術メニュークローズ
 
-        if (SelectingState != null)
+        if (SelectingCountry != null)
         {
             ResetOwnedAllStateColor(SelectingCountry);  //ステートの色を戻す                  
         }
 
-        SelectingState = null;                      //選択ステートを消去
         SelectingCountry = null;                    //選択カントリーを消去
     }
 
@@ -850,7 +845,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         return false;
     }
 
-    public Dictionary<MenuType, TacticalMenu> GetMenuDict()
+    public Dictionary<MenuType, TacticalMenuBase> GetMenuDict()
     {
         return MenuDict;
     }

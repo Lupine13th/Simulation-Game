@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using System.Threading.Tasks;
 using NUnit.Framework.Interfaces;
 
-public class CountryMenu : TacticalMenu
+public class CountryMenu : TacticalMenuBase
 {
     [SerializeField] private TextMeshProUGUI m_CountryNameText;
     [SerializeField] private TextMeshProUGUI m_IdeoloryText;

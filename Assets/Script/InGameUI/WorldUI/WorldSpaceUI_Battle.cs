@@ -183,8 +183,8 @@ public class WorldSpaceUI_Battle : MonoBehaviour
 
         if (battleLogP.Count != 0 && battleLogE.Count != 0)
         {
-            playerDealtDamage = (battleLogP[battleLogP.Count - 1].damage + battleLogE[battleLogE.Count - 1].takenDamage);
-            enemyDealtDamage = (battleLogP[battleLogP.Count - 1].takenDamage + battleLogE[battleLogE.Count - 1].damage);
+            playerDealtDamage = (battleLogP[battleLogP.Count - 1].damage);
+            enemyDealtDamage = (battleLogE[battleLogE.Count - 1].damage);
         }
 
         Debug.Log("プレイヤーが敵に与えたダメージ数" + playerDealtDamage + "敵がプレイヤーに与えたダメージ数" + enemyDealtDamage);

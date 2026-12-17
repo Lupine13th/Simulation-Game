@@ -52,7 +52,12 @@ public class ForceDataUI : MonoBehaviour
 
         button.onHover.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(true));      //マウスポインタが上にある時に大軍団のワールドUIの矢印をオン
         button.onHoverExit.AddListener(() => WorldUIManager.Instance.ForceUIDict[force.BelongGroup].SetActiveArrowMark(false)); //マウスポインタが外れた時に大軍団のワールドUIの矢印をオフ
-        m_ChangeCommanderButton.onClick.AddListener(() => BattleSystemManager.Instance.OpenCommanderMenuFromForcesMenu(this));  //指揮官のポートレートを押したときに指揮官メニューを展開
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.HardCore)
+        {
+            m_ChangeCommanderButton.onClick.AddListener(() => BattleSystemManager.Instance.OpenCommanderMenuFromForcesMenu(this));  //指揮官のポートレートを押したときに指揮官メニューを展開
+        }
+        
     }
 
     /// <summary>
@@ -112,13 +117,15 @@ public class ForceDataUI : MonoBehaviour
     {
         if (ForceData.CurrentTargetState != null)
         {
-            m_PositionNameText.SetText(ForceData.CurrentTargetState.StateNameJP);
-            m_PositionConstantText.SetText("にて戦闘中");
+            m_PositionNameText.SetText(ForceData.CurrentTargetState.StateNameJP + "にて");
+            m_PositionConstantText.SetText("攻防中");
+            m_PositionConstantText.color = Color.red;
         }
         else if (ForceData.CurrentGuarrisonState != null)
         {
-            m_PositionNameText.SetText(ForceData.CurrentGuarrisonState.StateNameJP);
-            m_PositionConstantText.SetText("にて駐屯中");
+            m_PositionNameText.SetText(ForceData.CurrentGuarrisonState.StateNameJP + "にて");
+            m_PositionConstantText.SetText("駐屯中");
+            m_PositionConstantText.color = Color.blue;
         }
     }
 

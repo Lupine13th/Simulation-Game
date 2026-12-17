@@ -424,6 +424,7 @@ public class FieldManager : SingletonManager<FieldManager>
         foreach (var country in CountryList.ToArray())
         {
             country.UpdateCountryDataOnHour();    //国家ごとの情報更新(時毎)
+            country.LateUpdateCountryDataOnHour();    //国家ごとの情報更新(時毎)
         }
 
         foreach (var state in StateList.ToArray())

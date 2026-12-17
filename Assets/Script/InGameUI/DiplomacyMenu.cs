@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DiplomacyMenu : TacticalMenu
+public class DiplomacyMenu : TacticalMenuBase
 {
     [Header("外交メニューで選択中の国家の旗")]
     [SerializeField] private Image m_SelectingCountryFlagImage;

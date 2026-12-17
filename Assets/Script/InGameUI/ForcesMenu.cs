@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ForcesMenu : TacticalMenu
+public class ForcesMenu : TacticalMenuBase
 {
     [Header("軍団の親")]
     [SerializeField] private Transform m_ListContent;
@@ -41,7 +41,7 @@ public class ForcesMenu : TacticalMenu
         UpdateForceUI(BattleSystemManager.Instance.SelectingCountry);   //軍隊メニューを更新
         //CloseEnlistMenu();                                              //徴兵メニューを閉じる
         BattleSystemManager.Instance.ResetOwnedAllStateColor(BattleSystemManager.Instance.SelectingCountry);                        //ステート色を一旦リセット
-        BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
+        //BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
 
         if (FromWorldUiTrigger)
         {
@@ -221,14 +221,16 @@ public class ForcesMenu : TacticalMenu
 
             foreach (var state in FieldManager.Instance.GetOwnedStateList(bsManager.PlayerCountry).ToArray())
             {
-                if (state == bsManager.SelectingState)   //選択中のステートの場合
+                /*if (state == bsManager.SelectingState)   //選択中のステートの場合
                 {
                     state.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);    //選択カラーに戻す
                 }
                 else
                 {
                     state.SetStateColor(bsManager.PlayerCountry.CountryColor);           //国家カラーに戻す
-                }
+                }*/
+
+                state.SetStateColor(bsManager.PlayerCountry.CountryColor);           //国家カラーに戻す
             }
 
             bsManager.ChangeEditingState(EditState.None);    //編集モードオフ

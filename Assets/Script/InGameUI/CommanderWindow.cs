@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class CommanderWindow : TacticalMenu
+public class CommanderWindow : TacticalMenuBase
 {
     /// <summary>
     /// 現在募集されている将官のボタンリスト
@@ -15,12 +16,29 @@ public class CommanderWindow : TacticalMenu
     [SerializeField] private Transform m_ComButtonParent;
     [Header("追加募集ボタン")]
     [SerializeField] private TextMeshProUGUI m_RecruitButtonText;
+    [Header("追加募集ボタン内の資金イメージ")]
+    [SerializeField] private Image m_RecruitButtonFundImage;
 
     private ForceDataUI m_CurrentSelectingForce;
+
+    private int m_RecruitCost = 0;
+
+    private bool m_ActiveFlame = false;
 
     public override void Init()
     {
         SetRecruitText();
+    }
+
+    private void Update()
+    {
+        if (m_ActiveFlame)
+        {
+            SetRecruitText();
+            UpdateCommandesData();
+        }
+
+        m_ActiveFlame = !m_ActiveFlame;
     }
 
     /// <summary>
@@ -79,6 +97,40 @@ public class CommanderWindow : TacticalMenu
         }
     }
 
+    public void UpdateCommandesData()
+    {
+        CommanderData selectCom = null;
+
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Enlist_Hard] is EnlistMenu menu) //徴兵メニューから呼び出した場合
+        {
+            if (menu.gameObject.activeSelf)
+            {
+                selectCom = menu.SelectingCommander;
+
+                foreach (var button in m_ComButtonList)
+                {
+                    button.SetButtonData(button.Data);
+                    button.ChangeSelecting(selectCom);
+                }
+
+                return;
+            }
+        }
+
+        if (BattleSystemManager.Instance.MenuDict[MenuType.Forces] is ForcesMenu fmenu)     //軍団メニューから呼び出している場合
+        {
+            selectCom = m_CurrentSelectingForce.ForceData.Commander;    //選択中の指揮官を選択した軍団UIの指揮官に 
+
+            foreach (var button in m_ComButtonList)
+            {
+                button.SetButtonData(button.Data);
+                button.ChangeSelecting(selectCom);
+            }
+
+            return;
+        }
+    }
+
     /// <summary>
     /// ----------ボタン用----------資金を使って指揮官を募集する
     /// </summary>
@@ -86,20 +138,22 @@ public class CommanderWindow : TacticalMenu
     {
         var player = BattleSystemManager.Instance.PlayerCountry;
 
-        if (player.CommanderList.Count >= player.ForceList.Count + 2)
+        if (player.Fund < m_RecruitCost)
         {
             return;
         }
 
-        /*if (player.ChangeFund(-1000))    //1000円支払う
+        if (m_RecruitCost >= 1) //資金がかかるならば    
+        {
+            player.ChangeFund(-m_RecruitCost);      //1000円支払う
+            player.InstantiateRandomCommander();     //指揮官生成
+        }
+        else
         {
             player.InstantiateRandomCommander();     //指揮官生成
-            SetCommandersData(player.CommanderList); //リスト更新
-        }*/
+        }
 
-        player.InstantiateRandomCommander();     //指揮官生成
-        SetCommandersData(player.CommanderList); //リスト更新
-
+        SetCommandersData(player.CommanderList);
         SetRecruitText();
     }
 
@@ -110,15 +164,29 @@ public class CommanderWindow : TacticalMenu
     {
         var player = BattleSystemManager.Instance.PlayerCountry;
 
+        m_RecruitCost = -(player.ForceList.Count + 1 - player.CommanderList.Count) * 1000;
+
         if (player.CommanderList.Count >= player.ForceList.Count + 2)    //軍団数 + 2よりも指揮官数が多ければ
         {
-            m_RecruitButtonText.SetText("募集不可");
-            m_RecruitButtonText.color = Color.red;
+            if (player.Fund >= m_RecruitCost)
+            {
+                m_RecruitButtonText.SetText((m_RecruitCost) + "で募集可能");    //(軍団の数 + 2 + 1 - 指揮官の数) * 1000
+                m_RecruitButtonText.color = Color.green;
+            }
+            else
+            {
+                m_RecruitButtonText.SetText((m_RecruitCost) + "で募集可能");
+                m_RecruitButtonText.color = Color.red;
+            }
+
+            m_RecruitButtonFundImage.gameObject.SetActive(true);
         }
         else
         {
             m_RecruitButtonText.SetText("残り" + (player.ForceList.Count + 2 - player.CommanderList.Count) + "回募集可能");
             m_RecruitButtonText.color = Color.green;
+
+            m_RecruitButtonFundImage.gameObject.SetActive(false);
         }
     }
 

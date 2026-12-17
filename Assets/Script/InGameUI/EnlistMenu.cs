@@ -30,7 +30,7 @@ public enum EnlistMenuWarning
     SoldierZero
 }
 
-public class EnlistMenu : TacticalMenu
+public class EnlistMenu : TacticalMenuBase
 {
     [Header("軍団名入力フィールド")]
     [SerializeField] private TMP_InputField m_ForcesNameInput;

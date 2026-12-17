@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class StateMenu : TacticalMenu
+public class StateMenu : TacticalMenuBase
 {
     [SerializeField] private TextMeshProUGUI m_StateNameText;
     [SerializeField] private TextMeshProUGUI m_CountryNameText;
@@ -27,9 +27,9 @@ public class StateMenu : TacticalMenu
     {
         AudioManager.Instance.PlaySE(SEType.Main, SEType.State);
 
-        SetStateData(BattleSystemManager.Instance.SelectingState);
+        //SetStateData(BattleSystemManager.Instance.SelectingState);
         BattleSystemManager.Instance.ResetOwnedAllStateColor(BattleSystemManager.Instance.SelectingCountry);                        //ステート色を一旦リセット
-        BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
+        //BattleSystemManager.Instance.SelectingState.SetStateColor(FieldManager.Instance.StateColorDict[StateColorType.Selecting]);  //選択ステートのみ色変更
     }
 
     public async Task SetStateData(State state)

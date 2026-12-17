@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class OrderMenu : TacticalMenu
+public class OrderMenu : TacticalMenuBase
 {
     //ClickableProvをFieldManagerから取ってその分ボタンを生成
     //ボタンをリスト化し、それぞれのボタンに機能を持たせる
@@ -15,8 +15,7 @@ public class OrderMenu : TacticalMenu
     [SerializeField] private GameObject m_BorderLabelPrehab;
     [SerializeField] private GameObject m_GuarrisonLabelPrehab;
     [SerializeField] private Transform m_ContentParent;
-    [SerializeField] private OrderUI m_BorderButtonPrehab;
-    [SerializeField] private OrderUI m_GuarrisonButtonPrehab;
+    [SerializeField] private OrderUI m_OrderButtonPrehab;
 
     private List<GameObject> m_ButtonList = new List<GameObject>();
 
@@ -34,12 +33,12 @@ public class OrderMenu : TacticalMenu
         {
             int index = i;
 
-            OrderUI button = Instantiate(m_BorderButtonPrehab, m_ContentParent);
+            OrderUI button = Instantiate(m_OrderButtonPrehab, m_ContentParent);
             button.SetBorderData(borderList[i]);
-            button.ButtonText.SetText(borderList[i].StateNameJP + "戦線");
+            /*button.TargetText.SetText(borderList[i].StateNameJP + "戦線");
             button.OrderButton.onClick.AddListener(() => button.SetForcePositionForButton());
             button.OrderButton.onHover.AddListener(() => BattleSystemManager.Instance.HighLightPointingBorderOnUI(button.TargetState));
-            button.OrderButton.onHoverExit.AddListener(() => FieldManager.Instance.HighLightProvinceOnUI());
+            button.OrderButton.onHoverExit.AddListener(() => FieldManager.Instance.HighLightProvinceOnUI());*/
             m_ButtonList.Add(button.gameObject);
         }
         //====================国境ボタン生成End===================
@@ -51,12 +50,12 @@ public class OrderMenu : TacticalMenu
         {
             int index = i;
 
-            OrderUI button = Instantiate(m_GuarrisonButtonPrehab, m_ContentParent);
+            OrderUI button = Instantiate(m_OrderButtonPrehab, m_ContentParent);
             button.SetGurrisontData(guarrisonList[i]);
-            button.ButtonText.SetText(guarrisonList[i].StateNameJP + "駐屯");
+            /*button.TargetText.SetText(guarrisonList[i].StateNameJP + "駐屯");
             button.OrderButton.onClick.AddListener(() => button.SetForcePositionForButton());
             button.OrderButton.onHover.AddListener(() => BattleSystemManager.Instance.HighLightPointingBorderOnUI(button.TargetState));
-            button.OrderButton.onHoverExit.AddListener(() => FieldManager.Instance.HighLightProvinceOnUI());
+            button.OrderButton.onHoverExit.AddListener(() => FieldManager.Instance.HighLightProvinceOnUI());*/
             m_ButtonList.Add(button.gameObject);
         }
         //====================駐屯ボタン生成End===================

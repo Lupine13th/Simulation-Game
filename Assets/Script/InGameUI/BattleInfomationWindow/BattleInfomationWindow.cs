@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class BattleInfomationWindow : TacticalMenu
+public class BattleInfomationWindow : TacticalMenuBase
 {
     [Header("プレイヤーの優勢ゲージ")]
     [SerializeField] private Image m_PlayerGageImage;

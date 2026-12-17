@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BuildingMenu : TacticalMenu
+public class BuildingMenu : TacticalMenuBase
 {
     [Header("Œš’z•¨ƒ{ƒ^ƒ“‚Ìe")]
     [SerializeField] private Transform m_BuildingButtonParent;

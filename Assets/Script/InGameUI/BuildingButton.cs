@@ -36,7 +36,7 @@ public class BuildingButton : MonoBehaviour
     /// </summary>
     public void ArchitectBuildingThisState()
     {
-        BattleSystemManager.Instance.SelectingState.ArchitectBuilding(Data.type);
+        //BattleSystemManager.Instance.SelectingState.ArchitectBuilding(Data.type);
         Debug.Log("Œš’zŠ®—¹" + Data.type);
     }
 }
