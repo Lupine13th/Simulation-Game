@@ -17,6 +17,10 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     [SerializeField] private WorldSpaceUI_Battle m_BattleUIPrefab;
     [Header("勢力名UIのプレファブ")]
     [SerializeField] private WorldSpaceUI_Country m_CountryUIPrefab;
+    [Header("戦術バトル軍団UIのプレファブ")]
+    [SerializeField] private WorldSpaceUI_TacForce m_TacForceUIPrefab;
+    [Header("戦術バトルオブジェクトUIのプレファブ")]
+    [SerializeField] private WorldSpaceUI_TacObject m_TacObjUIPrefab;
     [Header("ステート名UIの親")]
     [SerializeField] private Transform m_StateUIParent;
     [Header("軍団UIの親")]
@@ -25,6 +29,10 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     [SerializeField] private Transform m_BattleUIParent;
     [Header("勢力名UIの親")]
     [SerializeField] private Transform m_CountryUIParent;
+    [Header("戦術バトル軍団UIの親")]
+    [SerializeField] private Transform m_TacForceUIParent;
+    [Header("戦術バトルオブジェクトUIの親")]
+    [SerializeField] private Transform m_TacObjUIParent;
 
     /// <summary>
     /// ステートのリスト
@@ -51,6 +59,16 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     /// </summary>
     public Dictionary<CountryData, WorldSpaceUI_Country> CountryUIDict { get; private set; } = new Dictionary<CountryData, WorldSpaceUI_Country>();
 
+    /// <summary>
+    /// 戦術バトル中の軍団UIの辞書型
+    /// </summary>
+    public Dictionary<TacticsForce, WorldSpaceUI_TacForce> TacForceUIDict { get; private set; } = new Dictionary<TacticsForce, WorldSpaceUI_TacForce>();
+
+    /// <summary>
+    /// 戦術バトル中のオブジェクトUIの辞書型
+    /// </summary>
+    public Dictionary<TacticsFieldObject, WorldSpaceUI_TacObject> TacObjectUIDict { get; private set; } = new Dictionary<TacticsFieldObject, WorldSpaceUI_TacObject>();
+
     public Camera MainCamera {  get; private set; }
 
     public Canvas UICanvas { get; private set; }
@@ -58,6 +76,7 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     public Transform StateUIParent => m_StateUIParent;
     public Transform ForceUIParent => m_ForceUIParent;
     public Transform CountryUIParent => m_CountryUIParent;
+    public Transform TacForceUIParent => m_TacForceUIParent;
 
     private void Start()
     {
@@ -88,11 +107,13 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         RefreshUIPosition();
     }
 
-    private void LateUpdate()
+    private void Update()
     {
         RefreshUIPosition();
         UpdateForceUI();
         UpdateStateUI();
+        UpdateTacForceUI();
+        UpdateTacObjectUI();
 
         //Debug.Log(BattleUIDict.Count);
     }
@@ -102,18 +123,30 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
     /// </summary>
     public void RefreshUIPosition()
     {
-        switch (BattleSystemManager.Instance.CurrentCameraState)    //カメラの状態によって描画距離を切り替える
+
+        switch (BattleSystemManager.Instance.ActiveCamera)
         {
-            case CamaraState.TopDown:
-                UICanvas.planeDistance = 20;
+            case ActiveCameraState.Main:
+                switch (BattleSystemManager.Instance.CurrentMainCameraState)    //カメラの状態によって描画距離を切り替える
+                {
+                    case MainCamaraState.TopDown:
+                        UICanvas.planeDistance = 20;
+                        break;
+                    case MainCamaraState.Tactical:
+                        UICanvas.planeDistance = 10;
+                        break;
+                    case MainCamaraState.Dramatic:
+                        UICanvas.planeDistance = 5;
+                        break;
+                }
                 break;
-            case CamaraState.Tactical:
+            case ActiveCameraState.Tactics:
                 UICanvas.planeDistance = 10;
                 break;
-            case CamaraState.Dramatic:
-                UICanvas.planeDistance = 5;
+            default:
                 break;
         }
+        
 
         //==================ステートUI更新====================
 
@@ -193,6 +226,81 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         }
 
         //==================戦闘UI更新END==================
+
+
+        //==================戦術軍団UI更新====================
+
+        if (TacForceUIDict.Count > 0)
+        {
+            List<WorldSpaceUI_TacForce> garbageList = new List<WorldSpaceUI_TacForce>();  //ほんとは破棄されるべきUI
+
+            foreach (var ui in TacForceUIDict)
+            {
+                if (ui.Value.TacForceData == null) //もし連携しているオブジェクトが空ならば
+                {
+                    garbageList.Add(ui.Value);  //ゴミ箱に入れて
+                    continue;                   //スルー
+                }
+
+                Vector3 screenPos = MainCamera.WorldToScreenPoint(ui.Value.TacForceData.transform.position);   //カメラから見た軍団モデルの位置をキャンバス上の座標に変換　
+
+                RectTransform forceUiPos = ui.Value.GetComponent<RectTransform>();
+
+                Vector2 localPoint; //キャンバス上のローカル座標
+
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ForceUIParent as RectTransform, screenPos, MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
+                {
+                    forceUiPos.localPosition = localPoint;  //モデルの座標をそのまま
+                    forceUiPos.localRotation = Quaternion.identity;
+                }
+            }
+
+            for (int i = 0; i < garbageList.Count; i++)
+            {
+                Destroy(garbageList[i].gameObject); //ゴミ箱の中を処理  
+                Destroy(garbageList[i]);            //ゴミ箱の中を処理
+            }
+        }
+
+        //==================戦術軍団UI更新End====================
+
+
+
+        //==================戦術オブジェクトUI更新====================
+
+        if (TacObjectUIDict.Count > 0)
+        {
+            List<MonoBehaviour> garbageList = new List<MonoBehaviour>();  //ほんとは破棄されるべきUI
+
+            foreach (var ui in TacObjectUIDict)
+            {
+                if (ui.Value.ObjectData == null) //もし連携しているオブジェクトが空ならば
+                {
+                    garbageList.Add(ui.Value);  //ゴミ箱に入れて
+                    continue;                   //スルー
+                }
+
+                Vector3 screenPos = MainCamera.WorldToScreenPoint(ui.Key.transform.position);   //カメラから見た軍団モデルの位置をキャンバス上の座標に変換　
+
+                RectTransform forceUiPos = ui.Value.GetComponent<RectTransform>();
+
+                Vector2 localPoint; //キャンバス上のローカル座標
+
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ForceUIParent as RectTransform, screenPos, MainCamera, out localPoint)) //ワールドUI用キャンバスのアンカーやスケールにフィットさせる
+                {
+                    forceUiPos.localPosition = localPoint;  //モデルの座標をそのまま
+                    forceUiPos.localRotation = Quaternion.identity;
+                }
+            }
+
+            for (int i = 0; i < garbageList.Count; i++)
+            {
+                Destroy(garbageList[i].gameObject); //ゴミ箱の中を処理  
+                Destroy(garbageList[i]);            //ゴミ箱の中を処理
+            }
+        }
+
+        //==================戦術オブジェクトUI更新End====================
     }
 
     /// <summary>
@@ -283,6 +391,38 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         CountryUIDict[country] = ui;
     }
 
+    /// <summary>
+    /// 勢力名UI生成
+    /// </summary>
+    public void InstantiateTacForceUI(TacticsForce force)
+    {
+        WorldSpaceUI_TacForce ui = Instantiate(m_TacForceUIPrefab, m_TacForceUIParent);
+        ui.SetUIData(force);
+
+        TacForceUIDict[force] = ui;
+    }
+
+    /// <summary>
+    /// オブジェクトUI生成
+    /// </summary>
+    public void InstantiateTacObjectUI(TacticsFieldObject obj)
+    {
+        WorldSpaceUI_TacObject ui = Instantiate(m_TacObjUIPrefab, m_TacForceUIParent);
+
+        if (obj is SupplyBase supply)
+        {
+            ui.Init();
+            ui.SetSupplyBaseData(supply);
+            TacObjectUIDict[supply] = ui;
+        }
+        else if (obj is Tower tower)
+        {
+            ui.Init();
+            ui.SetTowerData(tower);
+            TacObjectUIDict[tower] = ui;
+        }
+    }
+
 
     /// <summary>
     /// ステートUIの情報を更新
@@ -318,6 +458,28 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
         foreach (var ui in BattleUIDict.Values)
         {
             ui.UpdateUIOnHour();
+        }
+    }
+
+    /// <summary>
+    /// 戦術バトルUIの情報を更新
+    /// </summary>
+    public void UpdateTacForceUI()
+    {
+        foreach (var ui in TacForceUIDict.Values)
+        {
+            ui.UpdateUI();
+        }
+    }
+
+    /// <summary>
+    /// 戦術オブジェクトUIの情報を更新
+    /// </summary>
+    public void UpdateTacObjectUI()
+    {
+        foreach (var ui in TacObjectUIDict.Values)
+        {
+            ui.UpdateUI();
         }
     }
 }

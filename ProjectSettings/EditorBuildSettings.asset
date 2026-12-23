@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/InGameScene.unity
+    path: Assets/Scenes/InGameScene_BackUp_0.unity
     guid: 22c47bacf0a323a4ca671882c4011db8
   - enabled: 1
     path: Assets/Scenes/TitleScene.unity

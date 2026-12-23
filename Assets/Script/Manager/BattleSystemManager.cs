@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -27,6 +29,12 @@ public enum EditState
 {
     None,
     Force
+}
+
+public enum ActiveCameraState
+{ 
+    Main,
+    Tactics
 }
 
 public enum L_E_Tips
@@ -59,6 +67,12 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
     
     [SerializeField] private Camera m_MainCamera;
+
+    [SerializeField] private Transform m_InGameCameraPos;
+    [SerializeField] private Transform m_TacticsCameraPos;
+
+    [SerializeField] private GameObject m_InGameUIParent;
+
     [SerializeField] private GameObject m_TacticalMenu;
 
     [SerializeField] private GameObject m_SoldierPrefab;  //兵士のプレファブ
@@ -78,7 +92,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     [Header("")]
     [SerializeField] private ResultUI m_ResultUI;
 
-    private Dictionary<Direction, float>  m_CameraMoveSpeed = new Dictionary<Direction, float>()
+    private Dictionary<Direction, float>  m_CameraMoveSpeedDict = new Dictionary<Direction, float>()
     {
         { Direction.North, 0.0f },
         { Direction.South, 0.0f },
@@ -86,9 +100,28 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         { Direction.West, 0.0f }
     };
 
-    public CamaraState CurrentCameraState { get; private set; } = CamaraState.None;
+    private Dictionary<Direction, float>  m_MainCameraMaxPos = new Dictionary<Direction, float>()
+    {
+        { Direction.North, 200.0f },
+        { Direction.South, -200.0f },
+        { Direction.East, 200.0f },
+        { Direction.West, -200.0f }
+    };
+
+    private Dictionary<Direction, float>  m_TacticsCameraMaxPos = new Dictionary<Direction, float>()
+    {
+        { Direction.North, 200.0f },
+        { Direction.South, -200.0f },
+        { Direction.East, 700.0f },
+        { Direction.West, 300.0f }
+    };
+
+    public MainCamaraState CurrentMainCameraState { get; private set; } = MainCamaraState.None;
+
+    public ActiveCameraState ActiveCamera = ActiveCameraState.Main;
 
     public GameObject SoldierPrefab => m_SoldierPrefab;
+    public GameObject InGameUIParent => m_InGameUIParent;
 
     public InventryUI InventryUI => m_InventryUI;
 
@@ -133,6 +166,11 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     public Dictionary<ForceType, Sprite> SoldiersTextureDict { get; private set; } = new Dictionary<ForceType, Sprite>();
 
     /// <summary>
+    /// アイコンリスト
+    /// </summary>
+    public Dictionary<ObjectType, Sprite> FieldObjectIconTextureDict { get; private set; } = new Dictionary<ObjectType, Sprite>();
+
+    /// <summary>
     /// 部隊の指揮官の画像データリスト
     /// </summary>
     public List<Sprite> CommanderPortraitList { get; private set; } = new List<Sprite>();
@@ -144,8 +182,14 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     /// </summary>
     public List<Sprite> SoldierTypeMarkList { get; private set; } = new List<Sprite>();
 
+    private float m_CameraMoveSpeed = 0.01f;
+    private float m_CameraMaxMoveSpeed = 0.1f;
+
     private const float kOpenLabelPositionX = -185.0f; //付箋を少し出す位置
     private const float kCloseLabelPositionX = -269.0f; //付箋の元の位置
+
+    private const float kInGameCameraMaxMoveSpeed = 0.1f;     //インゲームカメラ時の移動速度
+    private const float kTacticsCameraMaxMoveSpeed = 0.5f;     //戦術カメラ時の移動速度
 
     private const string kCommanderPortraitFolderPath = "Assets/Texture/Portrait/Commander";
 
@@ -160,7 +204,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         {
             MenuDict.Add(data.type, data.menu);
         }
-        CurrentCameraState = CamaraState.TopDown;
+        CurrentMainCameraState = MainCamaraState.TopDown;
         SetCameradefaultPosition(); //カメラを初期値(見下ろし)に
         CloseTacticalMenu();    //戦術メニュークローズ
 
@@ -222,6 +266,18 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
         //----------兵士の画像を読み取りEND----------
 
+
+
+        //----------戦術バトル用アイコンの画像を読み取り----------
+
+        for (int i = 0; i < (int)ObjectType.Count; i++)
+        {
+            string type = "Icon_" + ((ObjectType)i).ToString();
+            FieldObjectIconTextureDict.Add((ObjectType)i, await AddressableManager.Instance.LoadSpriteAsync(type));
+        }
+
+        //----------戦術バトル用アイコンの画像を読み取りEND----------
+
         FieldManager.Instance.StopTimeCount();
         m_TimeCounterUI.ChangeTimeImage(false);
 
@@ -232,70 +288,145 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1))
+        
+
+        switch (ActiveCamera)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            case ActiveCameraState.Main:
+
+                //--------------------インゲームシーン内でのボタン系設定--------------------
+
+                if (Input.GetKeyDown(KeyCode.F1))
+                {
+                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                }
+
+                if (Input.GetKeyDown(KeyCode.F2))
+                {
+                    TacticsBattleManager.Instance.StartTacticsBattle(TacticsBattleManager.Instance.PlayerForceList, TacticsBattleManager.Instance.EnemyForceList);
+                }
+
+                if (Input.GetKeyDown(KeyCode.P))
+                {
+                    //EditorApplication.isPaused = !EditorApplication.isPaused;
+                }
+
+                if (Input.GetKeyDown(KeyCode.Tab))    //TAB入力
+                {
+                    ChangeCameraOrder();
+                }
+
+                if (Input.GetKeyDown(KeyCode.Space))
+                {
+                    switch (FieldManager.Instance.IsPlaying)
+                    {
+                        case true:
+                            FieldManager.Instance.StopTimeCount();
+                            m_TimeCounterUI.ChangeTimeImage(false);
+                            break;
+                        case false:
+                            FieldManager.Instance.PlayTimeCount();
+                            m_TimeCounterUI.ChangeTimeImage(true);
+                            break;
+                    }
+                }
+
+                if (Mouse.current.rightButton.wasPressedThisFrame)  //右クリック時
+                {
+                    switch (CurrentEditState)
+                    {
+                        default:
+                            break;
+                        case EditState.None:
+                            StateClick(MouseButton.Right);
+                            break;
+                        case EditState.Force:
+                            //StateClick(MouseButton.Right);
+                            break;
+                    }
+                }
+
+                if (Mouse.current.leftButton.wasPressedThisFrame)   //左クリック時
+                {
+                    switch (CurrentEditState)
+                    {
+                        default:
+                            break;
+                        case EditState.None:
+                            StateClick(MouseButton.Left);
+                            break;
+                        case EditState.Force:
+                            //StateClick(MouseButton.Left);
+                            break;
+                    }
+                }
+
+                if (CurrentEditState == EditState.Force && CurrentEditingForceList != null) //軍隊配置の編集モードかつ編集する部隊を選択済みのとき
+                {
+                    CheckMouseOverOnBorder();
+
+                    if (Mouse.current.leftButton.wasPressedThisFrame)   //左クリック時
+                    {
+                        ForceEditProvinceLeftClick();   //軍団の編集をマップ上で行う
+                    }
+                }
+
+                //--------------------インゲームシーン内でのボタン系設定--------------------
+
+                break;
+            case ActiveCameraState.Tactics:
+
+                //--------------------戦術バトルシーン内でのボタン系設定--------------------
+
+                if (Mouse.current.leftButton.wasPressedThisFrame)   //左クリック時
+                {
+                    TacticsBattleManager.Instance.OrderMoveToClickPos();
+                    TacticsBattleManager.Instance.ClearPredictWay();
+                }
+
+                //--------------------戦術バトルシーン内でのボタン系設定--------------------
+
+                break;
+            default:
+                break;
         }
 
-        if (Input.GetKeyDown(KeyCode.P))
-        {
-            //EditorApplication.isPaused = !EditorApplication.isPaused;
-        }
-
-        if (Input.GetKeyDown(KeyCode.Tab))    //TAB入力
-        {
-            ChangeCameraOrder();
-        }
-
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            switch (FieldManager.Instance.IsPlaying)
-            {
-                case true:
-                    FieldManager.Instance.StopTimeCount();
-                    m_TimeCounterUI.ChangeTimeImage(false);
-                    break;
-                case false:
-                    FieldManager.Instance.PlayTimeCount();
-                    m_TimeCounterUI.ChangeTimeImage(true);
-                    break;
-            }
-        }
+        //----------共有処理----------
 
         if (Input.GetKey(KeyCode.W))    //W入力
         {
-            m_CameraMoveSpeed[Direction.North] += 0.01f;
+            m_CameraMoveSpeedDict[Direction.North] += m_CameraMoveSpeed;
         }
         else
         {
-            m_CameraMoveSpeed[Direction.North] -= 0.01f;
+            m_CameraMoveSpeedDict[Direction.North] -= m_CameraMoveSpeed;
         }
 
         if (Input.GetKey(KeyCode.S))    //S入力
         {
-            m_CameraMoveSpeed[Direction.South] += 0.01f;
+            m_CameraMoveSpeedDict[Direction.South] += m_CameraMoveSpeed;
         }
         else
         {
-            m_CameraMoveSpeed[Direction.South] -= 0.01f;
+            m_CameraMoveSpeedDict[Direction.South] -= m_CameraMoveSpeed;
         }
 
         if (Input.GetKey(KeyCode.A))    //A入力
         {
-            m_CameraMoveSpeed[Direction.West] += 0.01f;
+            m_CameraMoveSpeedDict[Direction.West] += m_CameraMoveSpeed;
         }
         else
         {
-            m_CameraMoveSpeed[Direction.West] -= 0.01f;
+            m_CameraMoveSpeedDict[Direction.West] -= m_CameraMoveSpeed;
         }
 
         if (Input.GetKey(KeyCode.D))    //D入力
         {
-            m_CameraMoveSpeed[Direction.East] += 0.01f;
+            m_CameraMoveSpeedDict[Direction.East] += m_CameraMoveSpeed;
         }
         else
         {
-            m_CameraMoveSpeed[Direction.East] -= 0.01f;
+            m_CameraMoveSpeedDict[Direction.East] -= m_CameraMoveSpeed;
         }
 
         if (CheckMoveValue())
@@ -303,64 +434,25 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
             UpdateCameraPosition();
         }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame)  //右クリック時
-        {
-            switch (CurrentEditState)
-            {
-                default:
-                    break;
-                case EditState.None:
-                    StateClick(MouseButton.Right);
-                    break;
-                case EditState.Force:
-                    //StateClick(MouseButton.Right);
-                    break;
-            }
-        }
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)   //左クリック時
-        {
-            switch (CurrentEditState)
-            {
-                default:
-                    break;
-                case EditState.None:
-                    StateClick(MouseButton.Left);
-                    break;
-                case EditState.Force:
-                    //StateClick(MouseButton.Left);
-                    break;
-            }
-        }
-
-        if (CurrentEditState == EditState.Force && CurrentEditingForceList != null) //軍隊配置の編集モードかつ編集する部隊を選択済みのとき
-        {
-            CheckMouseOverOnBorder();
-
-            if (Mouse.current.leftButton.wasPressedThisFrame)   //左クリック時
-            {
-                ForceEditProvinceLeftClick();   //軍団の編集をマップ上で行う
-            }
-        }
-        //Debug.Log(Instance);
+        //----------共有処理----------
     }
 
     public void ChangeCameraOrder() //カメラ状態を順番に切り替える
     {
-        switch (CurrentCameraState)
+        switch (CurrentMainCameraState)
         {
             default:
                 break;
-            case CamaraState.TopDown:
-                CurrentCameraState = CamaraState.Tactical;
+            case MainCamaraState.TopDown:
+                CurrentMainCameraState = MainCamaraState.Tactical;
                 SetCameradefaultPosition();
                 break;
-            case CamaraState.Tactical:
-                CurrentCameraState = CamaraState.Dramatic;
+            case MainCamaraState.Tactical:
+                CurrentMainCameraState = MainCamaraState.Dramatic;
                 SetCameradefaultPosition();
                 break;
-            case CamaraState.Dramatic:
-                CurrentCameraState = CamaraState.TopDown;
+            case MainCamaraState.Dramatic:
+                CurrentMainCameraState = MainCamaraState.TopDown;
                 SetCameradefaultPosition();
                 break;
         }
@@ -373,25 +465,25 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     {
         Quaternion cameraRotation = new Quaternion();
 
-        switch (CurrentCameraState)
+        switch (CurrentMainCameraState)
         {
             default:
                 break;
-            case CamaraState.TopDown:
+            case MainCamaraState.TopDown:
                 cameraRotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 50.0f, 0.0f), cameraRotation);  //直上からの見下ろし位置へカメラを移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(false);
                 WorldUIManager.Instance.StateUIParent.gameObject.SetActive(false);
                 WorldUIManager.Instance.CountryUIParent.gameObject.SetActive(true);
                 break;
-            case CamaraState.Tactical:
+            case MainCamaraState.Tactical:
                 cameraRotation = Quaternion.Euler(60.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 20.0f, -20.0f), cameraRotation);//斜め上からの戦術カメラに移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(true);
                 WorldUIManager.Instance.StateUIParent.gameObject.SetActive(true);
                 WorldUIManager.Instance.CountryUIParent.gameObject.SetActive(false);
                 break;
-            case CamaraState.Dramatic:
+            case MainCamaraState.Dramatic:
                 cameraRotation = Quaternion.Euler(15.0f, 0.0f, 0.0f);
                 m_MainCamera.transform.SetPositionAndRotation(new Vector3(0.0f, 5.0f, -20.0f), cameraRotation); //真横からのドラマティックカメラに移動
                 WorldUIManager.Instance.ForceUIParent.gameObject.SetActive(true);
@@ -405,10 +497,80 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     {
         Vector3 cameraPos = m_MainCamera.transform.position;
 
-        cameraPos.z += m_CameraMoveSpeed[Direction.North] - m_CameraMoveSpeed[Direction.South];
-        cameraPos.x += m_CameraMoveSpeed[Direction.East] - m_CameraMoveSpeed[Direction.West];
+        cameraPos.z += m_CameraMoveSpeedDict[Direction.North] - m_CameraMoveSpeedDict[Direction.South];
+        cameraPos.x += m_CameraMoveSpeedDict[Direction.East] - m_CameraMoveSpeedDict[Direction.West];
 
         m_MainCamera.transform.SetPositionAndRotation(cameraPos, m_MainCamera.transform.rotation);
+    }
+
+    /// <summary>
+    /// メインカメラと戦術カメラを切り替え
+    /// </summary>
+    public void ChangeFieldCameraOrTacticsCamera(ActiveCameraState changingCamera)
+    {
+        switch (changingCamera)
+        {
+            case ActiveCameraState.Main:
+                ActiveCamera = ActiveCameraState.Main;
+                CurrentMainCameraState = MainCamaraState.Tactical;
+                SetCameradefaultPosition();
+                m_CameraMaxMoveSpeed = kInGameCameraMaxMoveSpeed;
+                break;
+            case ActiveCameraState.Tactics:
+                ActiveCamera = ActiveCameraState.Tactics;
+                m_MainCamera.transform.position = m_TacticsCameraPos.position;
+                m_MainCamera.transform.rotation = m_TacticsCameraPos.rotation;
+                m_CameraMaxMoveSpeed = kTacticsCameraMaxMoveSpeed;
+                break;
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// カメラ移動量があるかを判定
+    /// </summary>
+    /// <returns></returns>
+    public bool CheckMoveValue()
+    {
+        Vector3 pos = m_MainCamera.transform.position;
+        Dictionary<Direction, float> limitDict = new Dictionary<Direction, float>();
+
+        switch (ActiveCamera)
+        {
+            case ActiveCameraState.Main:
+                limitDict = m_MainCameraMaxPos;
+                break;
+            case ActiveCameraState.Tactics:
+                limitDict = m_TacticsCameraMaxPos;
+                break;
+            default:
+                break;
+        }
+
+        m_CameraMoveSpeedDict[Direction.North] = Mathf.Clamp(m_CameraMoveSpeedDict[Direction.North], 0.0f, m_CameraMaxMoveSpeed);
+        m_CameraMoveSpeedDict[Direction.South] = Mathf.Clamp(m_CameraMoveSpeedDict[Direction.South], 0.0f, m_CameraMaxMoveSpeed);
+        m_CameraMoveSpeedDict[Direction.West] = Mathf.Clamp(m_CameraMoveSpeedDict[Direction.West], 0.0f, m_CameraMaxMoveSpeed);
+        m_CameraMoveSpeedDict[Direction.East] = Mathf.Clamp(m_CameraMoveSpeedDict[Direction.East], 0.0f, m_CameraMaxMoveSpeed);
+
+        if (m_CameraMoveSpeedDict[Direction.North] > 0.0f && pos.z < limitDict[Direction.North])
+        {
+            return true;
+        }
+        if (m_CameraMoveSpeedDict[Direction.South] > 0.0f && pos.z > limitDict[Direction.South])
+        {
+            return true;
+        }
+        if (m_CameraMoveSpeedDict[Direction.West] > 0.0f && pos.x > limitDict[Direction.West])
+        {
+            return true;
+        }
+        if (m_CameraMoveSpeedDict[Direction.East] > 0.0f && pos.x < limitDict[Direction.East])
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public void StateClick(MouseButton click)
@@ -818,32 +980,6 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
         return false;
     }
 
-    public bool CheckMoveValue()
-    {
-        m_CameraMoveSpeed[Direction.North] = Mathf.Clamp(m_CameraMoveSpeed[Direction.North], 0.0f, 0.1f);
-        m_CameraMoveSpeed[Direction.South] = Mathf.Clamp(m_CameraMoveSpeed[Direction.South], 0.0f, 0.1f);
-        m_CameraMoveSpeed[Direction.West] = Mathf.Clamp(m_CameraMoveSpeed[Direction.West], 0.0f, 0.1f);
-        m_CameraMoveSpeed[Direction.East] = Mathf.Clamp(m_CameraMoveSpeed[Direction.East], 0.0f, 0.1f);
-
-        if (m_CameraMoveSpeed[Direction.North] > 0.0f)
-        {
-            return true;
-        }
-        if (m_CameraMoveSpeed[Direction.South] > 0.0f)
-        {
-            return true;
-        }
-        if (m_CameraMoveSpeed[Direction.West] > 0.0f)
-        {
-            return true;
-        }
-        if (m_CameraMoveSpeed[Direction.East] > 0.0f)
-        {
-            return true;
-        }
-
-        return false;
-    }
 
     public Dictionary<MenuType, TacticalMenuBase> GetMenuDict()
     {
@@ -1083,7 +1219,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     }
 }
 
-public enum CamaraState
+public enum MainCamaraState
 {
     None,
     TopDown,

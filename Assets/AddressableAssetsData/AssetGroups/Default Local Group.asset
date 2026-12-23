@@ -198,6 +198,11 @@ MonoBehaviour:
     m_SerializedLabels:
     - Commander
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a349ef0cae9e1a247b011a462375eabe
+    m_Address: Icon_SupplyBase
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ab07fe0461493704b907a6c7cc7d5152
     m_Address: IdeologyMasterData
     m_ReadOnly: 0
@@ -254,6 +259,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e259c02e3fb7b1e46abcb5048bf5fb2d
     m_Address: Varnadi
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f598cf084d13e7c4588c6603585612af
+    m_Address: Icon_Tower
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

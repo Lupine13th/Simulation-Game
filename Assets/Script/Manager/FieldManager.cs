@@ -279,6 +279,17 @@ public class FieldManager : SingletonManager<FieldManager>
 
         //=====================国家生成フェーズEnd=================
 
+
+
+        //=====================カジュアルモード初期化フェーズ=================
+
+        if (GameManager.Instance.BattleSystemMode == SystemMode.Casual)
+        {
+            TacticsBattleManager.Instance.DebugInit();
+        }
+
+        //=====================カジュアルモード初期化フェーズEnd=================
+
         //ステートUIの初期化
         WorldUIManager.Instance.Init();
 
