@@ -37,8 +37,18 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     [SerializeField] private LayerMask m_WorldUILayer;
     [Header("予想ルート")]
     [SerializeField] private LineRenderer m_PredictWayLine;
+    [Header("攻撃範囲プレファブの親")]
+    [SerializeField] private Transform m_DamageRectParent;
+    [Header("攻撃範囲プレファブ")]
+    [SerializeField] private DamageRect m_DamageRectPrefab;
+    [Header("タイマーUI")]
+    [SerializeField] private TacticsTimerUI m_TimerUI;
+
+    private float m_ActiveCount = 0;
 
     private const float kMaxRayDistance = 500f;
+
+    private const float kActiveCount = 0.25f;
 
     private CountryData m_DebugCountryData;
 
@@ -61,11 +71,14 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     /// </summary>
     public List<TacticsForce> EnemyTacticsForceList { get; private set; } = new List<TacticsForce>();
     
-
     /// <summary>
     /// 現在選択中の軍団
     /// </summary>
     public TacticsForce CurrentSelectingForce {  get; private set; }
+
+    public DamageRect DamageRectPrefab => m_DamageRectPrefab;
+    public Transform DamageRectParent => m_DamageRectParent;
+    public TacticsTimerUI TimerUI => m_TimerUI;
 
     public void DebugInit()
     {
@@ -125,6 +138,24 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
         m_PredictWayLine.endWidth = 2.0f;
     }
 
+    private void Update()
+    {
+        if (CurrentSelectingForce != null)
+        {
+            m_ActiveCount += Time.deltaTime;
+
+            if (kActiveCount < m_ActiveCount)
+            {
+                if (CurrentSelectingForce.HasCanon)
+                {
+                    CurrentSelectingForce.InstantiateEffectiveRectImage();
+                }
+
+                m_ActiveCount = 0;
+            }
+        }
+    }
+
     /// <summary>
     /// 戦術バトルを開始する
     /// </summary>
@@ -134,6 +165,7 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     {
         BattleSystemManager.Instance.ChangeFieldCameraOrTacticsCamera(ActiveCameraState.Tactics);
         BattleSystemManager.Instance.InGameUIParent.SetActive(false);
+        BattleSystemManager.Instance.TacticsUIParent.SetActive(true);
 
         PlayerForceList = playerForces;
         EnemyForceList = enemyForces;
@@ -160,6 +192,8 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
         {
             WorldUIManager.Instance.InstantiateTacObjectUI(obj);
         }
+
+        TacticsFieldManager.Instance.ChangePlaying(false);
     }
 
     /// <summary>
@@ -170,11 +204,13 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     {
         if (CurrentSelectingForce != null)  //既に選択中だった場合、
         {
-            WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].ChangeSelectingImage(false);  //そっちの選択中イメージを消す
+            WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].ChangeSelectingImage(false);              //そっちの選択中イメージを消す
+            WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].ClickableRect.gameObject.SetActive(true); //クリック範囲を再起動
         }
 
         CurrentSelectingForce = ui.TacForceData;
         ui.ChangeSelectingImage(true);
+        ui.ClickableRect.gameObject.SetActive(false);   //クリック当たり判定削除
     }
 
     /// <summary>
@@ -185,7 +221,10 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     {
         if (CurrentSelectingForce != null)  //既に選択中だった場合、
         {
+            CurrentSelectingForce.EffectingRectImage.gameObject.SetActive(false);
             WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].ChangeSelectingImage(false);  //そっちの選択中イメージを消す
+            WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].CloseLargeUI();               //展開中のUIを閉じる
+            WorldUIManager.Instance.TacForceUIDict[CurrentSelectingForce].ClickableRect.gameObject.SetActive(true); //クリック範囲を再起動
         }
 
         CurrentSelectingForce = null;

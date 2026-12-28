@@ -72,6 +72,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
     [SerializeField] private Transform m_TacticsCameraPos;
 
     [SerializeField] private GameObject m_InGameUIParent;
+    [SerializeField] private GameObject m_TacticsUIParent;
 
     [SerializeField] private GameObject m_TacticalMenu;
 
@@ -122,6 +123,7 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
 
     public GameObject SoldierPrefab => m_SoldierPrefab;
     public GameObject InGameUIParent => m_InGameUIParent;
+    public GameObject TacticsUIParent => m_TacticsUIParent;
 
     public InventryUI InventryUI => m_InventryUI;
 
@@ -382,6 +384,19 @@ public class BattleSystemManager : SingletonManager<BattleSystemManager>
                 {
                     TacticsBattleManager.Instance.OrderMoveToClickPos();
                     TacticsBattleManager.Instance.ClearPredictWay();
+                }
+
+                if (Input.GetKeyDown(KeyCode.Space))
+                {
+                    switch (TacticsFieldManager.Instance.NowPlaying)
+                    {
+                        case true:
+                            TacticsFieldManager.Instance.ChangePlaying(false);
+                            break;
+                        case false:
+                            TacticsFieldManager.Instance.ChangePlaying(true);
+                            break;
+                    }
                 }
 
                 //--------------------戦術バトルシーン内でのボタン系設定--------------------

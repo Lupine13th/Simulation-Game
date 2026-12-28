@@ -3,6 +3,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using static UnityEngine.GraphicsBuffer;
 
 public enum TacticsTerrain
 {
@@ -18,12 +19,26 @@ public class TacticsForce : MonoBehaviour
     [SerializeField] private NavMeshAgent m_NMAgent;
     [Header("ヒットボックス＆攻撃判定＆アクション判定")]
     [SerializeField] private CapsuleCollider m_HitBox;
+    [Header("遠隔攻撃判定")]
+    [SerializeField] private CapsuleCollider m_EffectingRect;
+    [Header("遠隔攻撃範囲表示用Plane")]
+    [SerializeField] private MeshRenderer m_EffectingRectImage;
+    [Header("遠隔攻撃範囲表示用Plane")]
+    [SerializeField] private int m_RectImageSize = 256;
 
     [Header("---------デバッグ用---------")]
     [Header("固定の位置に移動してほしい時に用いる変数")]
     [SerializeField] private GameObject m_ConstantMovingPos;
+    [Header("最大射程")]
+    [SerializeField] private float m_DetectionDistance;
+    [Header("除外射程")]
+    [SerializeField] private float m_DetectionRejectDistance;
+    [Header("探知角度")]
+    [SerializeField] private float m_DetectionAngle;
 
     public Force ThisForceData {  get; private set; }
+
+    public ForceType ThisForceType { get; private set; }
 
     public TacticsState TacState { get; private set; }
 
@@ -31,6 +46,11 @@ public class TacticsForce : MonoBehaviour
     /// 現在いる地形
     /// </summary>
     public TacticsTerrain CurrentTerrain { get; private set; } = TacticsTerrain.None;
+
+    /// <summary>
+    /// 現在使用している遠隔ダメージ範囲
+    /// </summary>
+    public DamageRect CurrentDamageRect { get; private set; }
 
     /// <summary>
     /// 兵数（Forceの数とは独立した変数）
@@ -56,6 +76,11 @@ public class TacticsForce : MonoBehaviour
     /// 攻撃力
     /// </summary>
     public float DefaultAttack { get; private set; }
+
+    /// <summary>
+    /// 砲撃攻撃力
+    /// </summary>
+    public float CanonAttack { get; private set; }
 
     /// <summary>
     /// 防御力
@@ -92,11 +117,17 @@ public class TacticsForce : MonoBehaviour
     /// </summary>
     public List<TacticsFieldObject> CurrentTouchingObjectList { get; private set; } = new List<TacticsFieldObject>();
 
+    /// <summary>
+    /// 砲撃可能か否か
+    /// </summary>
+    public bool HasCanon { get; private set; } = false;
+
     private bool m_ActiveFlame = true;
 
     public LineRenderer TacticsLineRenderer { get; private set; }
 
     public NavMeshAgent NMAgent => m_NMAgent;
+    public MeshRenderer EffectingRectImage => m_EffectingRectImage;
 
     private void Start()
     {
@@ -175,6 +206,12 @@ public class TacticsForce : MonoBehaviour
         TargetPosition = pos;
 
         m_NMAgent.SetDestination(pos);
+
+        if (!TacticsFieldManager.Instance.NowPlaying)
+        {
+            m_NMAgent.isStopped = true;
+        }
+        
         Debug.Log(pos + "まで移動します");
     }
 
@@ -187,6 +224,12 @@ public class TacticsForce : MonoBehaviour
         TargetForce = force;
 
         m_NMAgent.SetDestination(TargetPosition);
+
+        if (!TacticsFieldManager.Instance.NowPlaying)
+        {
+            m_NMAgent.isStopped = true;
+        }
+
         Debug.Log(force.ThisForceData.ForcesName + "まで移動します");
     }
 
@@ -197,17 +240,49 @@ public class TacticsForce : MonoBehaviour
     public void SetForceData(Force force, TacticsState state)
     {
         ThisForceData = force;
+        ThisForceType = force.ForceType;
+
         Soldiers = force.Soldiers;
         MaxSoldiers = force.MaxSoldiers;
         Morale = 0;
         MaxMorale = force.MaxMorale;
 
-        DefaultAttack = (float)ThisForceData.AttackPower * (1.0f + (float)ThisForceData.Commander.Attack / 10.0f) * (1.0f - (float)CurrentTouchingForceList.Count / 10.0f) * 10.0f;
+        DefaultAttack = (float)ThisForceData.AttackPower * (1.0f + (float)ThisForceData.Commander.Attack / 10.0f) * 10.0f;
         DefaultDefense = (float)(ThisForceData.DefensePower + ThisForceData.Commander.Defense);
 
         DefaultSpeed = force.MoveSpeed * 2;
 
         TacState = state;
+
+        switch (ThisForceType)
+        {
+            case ForceType.Infantry:
+                break;
+            case ForceType.Militia:
+                break;
+            case ForceType.Artillery:
+                HasCanon = true;
+                m_DetectionDistance = 300.0f;
+                m_DetectionRejectDistance = 100.0f;
+                m_DetectionAngle = 150.0f;
+
+                CanonAttack = DefaultAttack / 2;
+                DefaultAttack /= 4;
+                break;
+            case ForceType.Cavalry:
+                break;
+            case ForceType.Tank:
+                HasCanon = true;
+                m_DetectionDistance = 150.0f;
+                m_DetectionRejectDistance = 50.0f;
+                m_DetectionAngle = 60.0f;
+
+                CanonAttack = DefaultAttack / 2;
+                DefaultAttack /= 2;
+                break;
+            case ForceType.None:
+                break;
+        }
     }
 
     /// <summary>
@@ -228,6 +303,21 @@ public class TacticsForce : MonoBehaviour
             enemy.Damaged(finalDamage);
 
             Debug.Log(ThisForceData.ForcesName + "が" + enemy.ThisForceData.ForcesName + "に" + finalDamage.ToString() + "ダメージを与えました");
+        }
+    }
+
+    /// <summary>
+    /// 遠隔範囲攻撃
+    /// </summary>
+    public void CanonShoot()
+    {
+        var detectEnemies = DetectEnemy();
+
+        if (detectEnemies.Count != 0)
+        {
+            //ダメージ範囲イメージ生成
+            CurrentDamageRect = Instantiate(TacticsBattleManager.Instance.DamageRectPrefab, detectEnemies[0].transform.position, Quaternion.Euler(90.0f, 0.0f, 0.0f), TacticsBattleManager.Instance.DamageRectParent);
+            CurrentDamageRect.SetDamageRect(this, 3, 3);
         }
     }
 
@@ -425,5 +515,101 @@ public class TacticsForce : MonoBehaviour
             TargetPosition = TargetForce.transform.position;
             m_NMAgent.SetDestination(TargetPosition);
         }
+    }
+
+    /// <summary>
+    /// 遠隔攻撃用範囲内にいる敵のリストを取得
+    /// </summary>
+    public List<TacticsForce> DetectEnemy()
+    {
+        List<TacticsForce> forceList = new List<TacticsForce>();    //範囲内の軍団リスト
+
+        float minRadiusSqr = m_DetectionRejectDistance * m_DetectionRejectDistance; //除外する最短半径の距離比較用の二乗値を準備
+        float maxRadiusSqr = m_DetectionDistance * m_DetectionDistance;             //最長半径の距離比較用の二乗値を準備
+
+        float cosThreshold = Mathf.Cos((m_DetectionAngle * 0.5f) * Mathf.Deg2Rad);  //角度比較用のコサイン値を準備
+
+        Vector3 ownPos = transform.position;    //プレイヤーの位置
+        Vector3 ownFow = transform.forward;     //プレイヤー前方
+        ownFow.y = 0;
+        ownFow.Normalize();
+
+        var targetList = new List<TacticsForce>();  //相手勢力のリストを取得
+
+        switch (TacState)
+        {
+            case TacticsState.Player:
+                targetList = TacticsBattleManager.Instance.EnemyTacticsForceList;
+                break;
+            case TacticsState.Enemy:
+                targetList = TacticsBattleManager.Instance.PlayerTacticsForceList;
+                break;
+        }
+
+        foreach (var tacForce in targetList)
+        {
+            Vector3 directionToTarget = tacForce.transform.position - ownPos;   //相対ベクトルを取得
+            directionToTarget.y = 0;
+
+            float sqrDist = directionToTarget.sqrMagnitude;                     //距離判定計算
+            if (sqrDist < minRadiusSqr || sqrDist > maxRadiusSqr) continue;
+
+            float dot = Vector3.Dot(ownFow, directionToTarget.normalized);      //角度判定計算
+            if (dot >= cosThreshold)
+            {
+                forceList.Add(tacForce);                                        //角度内だと追加
+            }
+        }
+
+        forceList.Sort((a, b) =>    //距離順に並び替え(0番が一番近い)
+        {
+            float distA = (a.transform.position - ownPos).sqrMagnitude;
+            float distB = (b.transform.position - ownPos).sqrMagnitude;
+            return distA.CompareTo(distB);
+        });
+
+        return forceList;
+    }
+
+    public void InstantiateEffectiveRectImage()
+    {
+        m_EffectingRectImage.gameObject.SetActive(true);
+        m_EffectingRectImage.transform.localScale = new Vector3(m_DetectionDistance * 2, m_DetectionDistance * 2, 1);
+
+        Texture2D texture = new Texture2D(m_RectImageSize, m_RectImageSize, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;                                                           //境界の引き延ばし防止
+        Color[] pixels = new Color[m_RectImageSize * m_RectImageSize];
+
+        Vector2 center = new Vector2(m_RectImageSize / 2, m_RectImageSize / 2);
+        float halfAngle = m_DetectionAngle / 2;
+
+        float minRatio = m_DetectionRejectDistance / m_DetectionDistance;
+
+        for (int y = 0; y < m_RectImageSize; y++)
+        {
+            for (int x = 0; x < m_RectImageSize; x++)
+            {
+                Vector2 dir = new Vector2(x, y) - center;
+                float normalizedDist = dir.magnitude / (m_RectImageSize / 2);
+
+                if (normalizedDist >= minRatio && normalizedDist <= 1)
+                {
+                    float angle = Vector2.Angle(Vector2.up, dir);
+
+                    if (angle <= halfAngle)
+                    {
+                        pixels[y * m_RectImageSize + x] = new Color(1f, 0.9f, 0.1f, 0.5f);  //範囲内のピクセル
+                        continue;
+                    }
+                }
+
+                pixels[y * m_RectImageSize + x] = Color.clear;
+            }
+        }
+
+        texture.SetPixels(pixels);
+        texture.Apply();
+
+        m_EffectingRectImage.material.mainTexture = texture;
     }
 }

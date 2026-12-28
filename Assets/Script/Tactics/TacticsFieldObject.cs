@@ -55,6 +55,11 @@ public class TacticsFieldObject : MonoBehaviour
         m_HP = m_SettingMaxHP;
     }
 
+    public virtual void Effect()
+    {
+
+    }
+
     /// <summary>
     /// è—ÌŠ®—¹
     /// </summary>

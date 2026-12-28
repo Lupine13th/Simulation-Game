@@ -10,15 +10,21 @@ public class Effect : MonoBehaviour
 
     private float m_Time = 0.0f;
 
-    public float MaxTime;
+    private float m_MaxTime;
 
     private void Update()
     {
         m_Time += Time.deltaTime;
-        if (MaxTime < m_Time)
+        if (m_MaxTime < m_Time)
         {
             Destroy(gameObject);
-            m_BattleEffectPlayer.EffectList.Remove(this);
+
+            if (m_BattleEffectPlayer == null) return;
+
+            if (m_BattleEffectPlayer.EffectList.Contains(this))
+            {
+                m_BattleEffectPlayer.EffectList.Remove(this);
+            }
         }
     }
 
@@ -30,6 +36,11 @@ public class Effect : MonoBehaviour
     public void SetParent(BattleEffectPlayer player, float time)
     {
         m_BattleEffectPlayer = player;
-        MaxTime = time;
+        m_MaxTime = time;
+    }
+
+    public void SetTimer(float time)
+    {
+        m_MaxTime = time;
     }
 }

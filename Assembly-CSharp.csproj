@@ -67,6 +67,7 @@
     <Compile Include="Assets\Script\Manager\NotificationManager.cs" />
     <Compile Include="Assets\_Creepy_Cat\3D Games Effects Pack Free\Example_02\InstanceExample.cs" />
     <Compile Include="Assets\Script\Manager\TutorialManager.cs" />
+    <Compile Include="Assets\Script\Tactics\DamageRect.cs" />
     <Compile Include="Assets\Script\InGameUI\InventryUI.cs" />
     <Compile Include="Assets\Script\Manager\AudioManager.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\NotificationUI.cs" />
@@ -95,6 +96,7 @@
     <Compile Include="Assets\Script\Manager\MousePointerUIManager.cs" />
     <Compile Include="Assets\Script\InGameUI\CommanderButton.cs" />
     <Compile Include="Assets\Script\InGameUI\WorldUI\WorldSpaceUI_TacForce.cs" />
+    <Compile Include="Assets\Script\Tactics\TacticsTimerUI.cs" />
     <Compile Include="Assets\Script\Manager\Tactics\TacticsBattleManager.cs" />
     <Compile Include="Assets\Script\GameData\PlayerData.cs" />
     <Compile Include="Assets\Script\Manager\PopupManager.cs" />

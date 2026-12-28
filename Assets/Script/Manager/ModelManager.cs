@@ -2,6 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
+public enum TacEffectType
+{
+    Bomb,
+    Morotov
+}
+
 public struct FrontLine
 {
     public ForceGroup Force0, Force1;
@@ -13,6 +19,11 @@ public class ModelManager : SingletonManager<ModelManager>
     [SerializeField] private BattleEffectPlayer m_BattleEffectPlayer;
     [Header("戦闘エフェクトの親")]
     [SerializeField] private Transform m_BattleEffectParent;
+
+    [Header("戦術バトルエフェクト-----爆発-----")]
+    [SerializeField] private Effect m_TacticsEffect_Bomb;
+    [Header("戦術バトル内のエフェクトの親")]
+    [SerializeField] private Transform m_TacticsEffectParent;
 
     /// <summary>
     /// 戦闘エフェクトを管理する辞書型
@@ -152,6 +163,26 @@ public class ModelManager : SingletonManager<ModelManager>
                 BattleEffectDict.Remove(effect.Key);
                 return;
             }
+        }
+    }
+
+    /// <summary>
+    /// 戦術バトル用エフェクトを生成
+    /// </summary>
+    /// <param name="type"></param>
+    public void InstantiateTacticsEffect(TacEffectType type, Vector3 pos)
+    {
+        Effect effect;
+
+        switch (type)
+        {
+            case TacEffectType.Bomb:
+                effect = Instantiate(m_TacticsEffect_Bomb, pos, Quaternion.identity, m_TacticsEffectParent);
+                effect.SetTimer(1.0f);
+                break;
+            case TacEffectType.Morotov:
+
+                break;
         }
     }
 }

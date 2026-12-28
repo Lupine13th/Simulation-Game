@@ -4,20 +4,13 @@ using UnityEngine;
 
 public class Tower : TacticsFieldObject
 {
-    private void Update()
+    public override void Effect()
     {
         if (EffectiveRect.EffectingForceList.Count == 0) return;    //”ÍˆÍ“à‚ÉŒR’c‚ª‹‚È‚¯‚ê‚Î‚±‚±‚Å‹A‚·
 
-        m_ActiveCount += Time.deltaTime;
-
-        if (m_ActiveCount > kActiveCount)
+        foreach (var force in EffectiveRect.EffectingForceList)
         {
-            m_ActiveCount = 0;
-
-            foreach (var force in EffectiveRect.EffectingForceList)
-            {
-                AttackingTower(force);               //”ÍˆÍ“à‚ÌŒR’c‚ğ‰ñ•œ‚·‚é
-            }
+            AttackingTower(force);               //”ÍˆÍ“à‚ÌŒR’c‚ğUŒ‚‚·‚é
         }
     }
 

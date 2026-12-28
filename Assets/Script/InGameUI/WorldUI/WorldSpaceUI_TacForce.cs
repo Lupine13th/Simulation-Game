@@ -56,6 +56,8 @@ public class WorldSpaceUI_TacForce : MonoBehaviour
 
     private const float kGageWidth = 95;
 
+    public CustomButton ClickableRect => m_ClickableRect;
+
     /// <summary>
     /// UI‚Éƒf[ƒ^‚ğ“]‘—
     /// </summary>

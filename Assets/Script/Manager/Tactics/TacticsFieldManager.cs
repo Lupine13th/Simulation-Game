@@ -29,6 +29,8 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
 
     private bool m_ActiveFlame = true;
 
+    public bool NowPlaying { get; private set; } = false;
+
     public List<Transform> PlayerForcesRespornPosList => m_PlayerForcesRespornPosList;
     public List<Transform> EnemyForcesRespornPosList => m_EnemyForcesRespornPosList;
     public Transform PlayerParent => m_PlayerForceParent;
@@ -45,15 +47,17 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
     {
         if (BattleSystemManager.Instance.ActiveCamera == ActiveCameraState.Tactics)
         {
-            m_TacticsBattleRefreshCount += Time.deltaTime;
+            if (NowPlaying)
+            {
+                m_TacticsBattleRefreshCount += Time.deltaTime;
+                m_AIThinkingCount += Time.deltaTime;
+            }
 
             if (m_TacticsBattleRefreshCount > kTacticsBattleRefreshCount)
             {
                 m_TacticsBattleRefreshCount = 0;
                 UpdateTacticsField();
             }
-
-            m_AIThinkingCount += Time.deltaTime;
 
             if (m_AIThinkingCount > kAIThinkingCount)
             {
@@ -82,6 +86,10 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
         {
             force.Battle();
             force.Break();
+            if (force.CurrentDamageRect == null && force.HasCanon && force.CurrentTouchingForceList.Count == 0) //âìäuçUåÇâ¬î\Ç»ÇÁÇŒ
+            {
+                force.CanonShoot();
+            }
             force.ChangeMorale(0.5f);
         }
 
@@ -89,7 +97,16 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
         {
             force.Battle();
             force.Break();
+            if (force.CurrentDamageRect == null && force.HasCanon && force.CurrentTouchingForceList.Count == 0) //âìäuçUåÇâ¬î\Ç»ÇÁÇŒ
+            {
+                force.CanonShoot();
+            }
             force.ChangeMorale(0.5f);
+        }
+
+        foreach (var obj in m_TacticsObjectList)    //åöë¢ï®Ç≤Ç∆ÇÃå¯â Çî≠ìÆÇ∑ÇÈ
+        {
+            obj.Effect();
         }
     }
 
@@ -102,5 +119,43 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
         {
             force.AIThinking();
         }
+    }
+
+    /// <summary>
+    /// çƒê∂ÅEí‚é~ÇÃêÿÇËë÷Ç¶
+    /// </summary>
+    /// <param name="on"></param>
+    public void ChangePlaying(bool on)
+    {
+        switch (on)
+        {
+            case true:
+                foreach (var force in TacticsBattleManager.Instance.PlayerTacticsForceList)
+                {
+                    force.NMAgent.isStopped = false;
+                }
+
+                foreach (var force in TacticsBattleManager.Instance.EnemyTacticsForceList)
+                {
+                    force.NMAgent.isStopped = false;
+                }
+                break;
+            case false:
+                foreach (var force in TacticsBattleManager.Instance.PlayerTacticsForceList)
+                {
+                    force.NMAgent.isStopped = true;
+                    force.NMAgent.velocity = Vector3.zero;
+                }
+
+                foreach (var force in TacticsBattleManager.Instance.EnemyTacticsForceList)
+                {
+                    force.NMAgent.isStopped = true;
+                    force.NMAgent.velocity = Vector3.zero;
+                }
+                break;
+        }
+
+        NowPlaying = on;
+        TacticsBattleManager.Instance.TimerUI.ChangeTimerUI(on);
     }
 }
