@@ -19,8 +19,6 @@ public class TacticsForce : MonoBehaviour
     [SerializeField] private NavMeshAgent m_NMAgent;
     [Header("ヒットボックス＆攻撃判定＆アクション判定")]
     [SerializeField] private CapsuleCollider m_HitBox;
-    [Header("遠隔攻撃判定")]
-    [SerializeField] private CapsuleCollider m_EffectingRect;
     [Header("遠隔攻撃範囲表示用Plane")]
     [SerializeField] private MeshRenderer m_EffectingRectImage;
     [Header("遠隔攻撃範囲表示用Plane")]
@@ -121,6 +119,8 @@ public class TacticsForce : MonoBehaviour
     /// 砲撃可能か否か
     /// </summary>
     public bool HasCanon { get; private set; } = false;
+
+    public bool IsDead { get; private set; } = false;
 
     private bool m_ActiveFlame = true;
 
@@ -297,12 +297,37 @@ public class TacticsForce : MonoBehaviour
 
         var baseDamage = DefaultAttack;
 
+        var removeEnemyList = new List<TacticsForce>();
+        var removePlayerList = new List<TacticsForce>();
+
         foreach (var enemy in CurrentTouchingForceList)
         {
-            var finalDamage = (int)(baseDamage / enemy.DefaultDefense);
+            if (TacState == TacticsState.Player && !TacticsBattleManager.Instance.EnemyTacticsForceList.Contains(enemy))        //プレイヤー勢力かつ敵リストに対象が含まれていない
+            {
+                removeEnemyList.Add(enemy);  //その軍団はもう死んでいるので、ダメージ計算なし
+                continue;
+            }
+            else if (TacState == TacticsState.Enemy && !TacticsBattleManager.Instance.PlayerTacticsForceList.Contains(enemy))   //敵勢力かつプレイヤーリストに対象が含まれていない
+            {
+                removePlayerList.Add(enemy);  //その軍団はもう死んでいるので、ダメージ計算なし
+                continue;
+            }
+
+                var finalDamage = (int)(baseDamage / enemy.DefaultDefense);
             enemy.Damaged(finalDamage);
 
             Debug.Log(ThisForceData.ForcesName + "が" + enemy.ThisForceData.ForcesName + "に" + finalDamage.ToString() + "ダメージを与えました");
+        }
+
+        foreach (var tac in removeEnemyList)
+        {
+            TacticsBattleManager.Instance.EnemyTacticsForceList.Remove(tac);
+            CurrentTouchingForceList.Remove(tac);
+        }
+        foreach (var tac in removePlayerList)
+        {
+            TacticsBattleManager.Instance.PlayerTacticsForceList.Remove(tac);
+            CurrentTouchingForceList.Remove(tac);
         }
     }
 
@@ -364,8 +389,28 @@ public class TacticsForce : MonoBehaviour
 
     public void Damaged(int value)
     {
+        if (!WorldUIManager.Instance.TacForceUIDict.ContainsKey(this))
+        {
+            return;
+        }
+
         Soldiers -= value;
         WorldUIManager.Instance.TacForceUIDict[this].InstantiateDamageText(-value);
+
+        if (Soldiers <= 0)  //全滅時
+        {
+            Dead();
+        }
+    }
+
+    public void Dead()
+    {
+        if (IsDead) { return; }
+        IsDead = true;
+        m_NMAgent.isStopped = true;
+        m_NMAgent.velocity = Vector3.zero;
+        m_HitBox.enabled = false;
+        WorldUIManager.Instance.TacForceUIDict[this].SetActiveDefeatAnim();
     }
 
     public void HealSoldiers(int value)

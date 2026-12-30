@@ -43,6 +43,12 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     [SerializeField] private DamageRect m_DamageRectPrefab;
     [Header("タイマーUI")]
     [SerializeField] private TacticsTimerUI m_TimerUI;
+    [Header("プレイヤーの所有する軍団UIプレファブ")]
+    [SerializeField] private TacForceUI m_TacForceUIPrefab;
+    [Header("プレイヤーの所有する軍団UIの親")]
+    [SerializeField] private Transform m_TacForceUIParent;
+    [Header("戦術バトルのリザルト用UI")]
+    [SerializeField] private TacticsBattleResult m_TacticsResult;
 
     private float m_ActiveCount = 0;
 
@@ -70,11 +76,24 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     /// この戦場にいる敵軍団リスト
     /// </summary>
     public List<TacticsForce> EnemyTacticsForceList { get; private set; } = new List<TacticsForce>();
+    /// <summary>
+    /// 軍団UIの辞書型
+    /// </summary>
+    public Dictionary<TacticsForce, TacForceUI> TacForceUIDict { get; private set; } = new Dictionary<TacticsForce, TacForceUI>();
     
     /// <summary>
     /// 現在選択中の軍団
     /// </summary>
     public TacticsForce CurrentSelectingForce {  get; private set; }
+
+    public int PlayerBaseCount { get; private set; }
+    public int EnemyBaseCount { get; private set; }
+    public int BrokenPlayerBaseCount { get; private set; }
+    public int BrokenEnemyBaseCount { get; private set; }
+    public int PlayerForceCount { get; private set; }
+    public int EnemyForceCount { get; private set; }
+    public int DefeatPlayerForceCount { get; private set; }
+    public int DefeatEnemyForceCount { get; private set; }
 
     public DamageRect DamageRectPrefab => m_DamageRectPrefab;
     public Transform DamageRectParent => m_DamageRectParent;
@@ -167,6 +186,11 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
         BattleSystemManager.Instance.InGameUIParent.SetActive(false);
         BattleSystemManager.Instance.TacticsUIParent.SetActive(true);
 
+        PlayerBaseCount = 0;
+        BrokenPlayerBaseCount = 0;
+        EnemyBaseCount = 0;
+        BrokenEnemyBaseCount = 0;
+
         PlayerForceList = playerForces;
         EnemyForceList = enemyForces;
 
@@ -176,7 +200,12 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
             tacForce.SetForceData(PlayerForceList[i], TacticsState.Player);
             PlayerTacticsForceList.Add(tacForce);
 
-            WorldUIManager.Instance.InstantiateTacForceUI(tacForce);
+            WorldUIManager.Instance.InstantiateTacForceUI(tacForce);                //ワールドUI生成
+
+            var tacForceUi = Instantiate(m_TacForceUIPrefab, m_TacForceUIParent);   //プレイヤー用UIを生成
+            tacForceUi.SetDataUI(tacForce);
+
+            TacForceUIDict[tacForce] = tacForceUi;                                  //辞書型に収納
         }
 
         for (int i = 0; i < m_EnemyForceCount; i++)    //敵戦術バトル用モデル生成
@@ -191,6 +220,19 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
         foreach (var obj in TacticsFieldManager.Instance.TacticsObjectList)
         {
             WorldUIManager.Instance.InstantiateTacObjectUI(obj);
+
+            if (obj is SupplyBase)
+            {
+                switch (obj.TacState)
+                {
+                    case TacticsState.Player:
+                        PlayerBaseCount++;
+                        break;
+                    case TacticsState.Enemy:
+                        EnemyBaseCount++;
+                        break;
+                }
+            }
         }
 
         TacticsFieldManager.Instance.ChangePlaying(false);
@@ -317,5 +359,103 @@ public class TacticsBattleManager : SingletonManager<TacticsBattleManager>
     public void ClearPredictWay()
     {
         m_PredictWayLine.positionCount = 0;
+    }
+
+    /// <summary>
+    /// 破壊カウントを加算
+    /// </summary>
+    /// <param name="tacstate"></param>
+    public void AddBrokenBaseCount(TacticsState tacstate)
+    {
+        switch (tacstate)
+        {
+            case TacticsState.None:
+                break;
+            case TacticsState.Player:
+                BrokenPlayerBaseCount++;
+                if (BrokenPlayerBaseCount >= PlayerBaseCount)   //存在数と破壊数が同じになれば
+                {
+                    TacticsBattleEnd(TacticsState.Enemy);       //敵の勝利
+                }
+                break;
+            case TacticsState.Enemy:
+                BrokenEnemyBaseCount++;
+                if (BrokenEnemyBaseCount >= EnemyBaseCount)     //存在数と破壊数が同じになれば
+                {
+                    TacticsBattleEnd(TacticsState.Player);       //プレイヤーの勝利
+                }
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 撃破カウントを加算
+    /// </summary>
+    /// <param name="tacstate"></param>
+    public void AddDefeatForceCount(TacticsState tacstate)
+    {
+        switch (tacstate)
+        {
+            case TacticsState.None:
+                break;
+            case TacticsState.Player:
+                DefeatPlayerForceCount++;
+                if (DefeatPlayerForceCount >= PlayerForceCount)   //存在数と破壊数が同じになれば
+                {
+                    TacticsBattleEnd(TacticsState.Enemy);       //敵の勝利
+                }
+                break;
+            case TacticsState.Enemy:
+                DefeatEnemyForceCount++;
+                if (DefeatEnemyForceCount >= EnemyForceCount)     //存在数と破壊数が同じになれば
+                {
+                    TacticsBattleEnd(TacticsState.Player);       //プレイヤーの勝利
+                }
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 戦術バトル終了
+    /// </summary>
+    /// <param name="winner"></param>
+    public void TacticsBattleEnd(TacticsState winner)
+    {
+        TacticsFieldManager.Instance.ChangePlaying(false);
+        m_TacticsResult.gameObject.SetActive(true);
+        m_TacticsResult.SetResultData(winner);
+    }
+
+    /// <summary>
+    /// 元の軍団データから戦術バトルの軍団データを返す
+    /// </summary>
+    /// <param name="force"></param>
+    /// <param name="state"></param>
+    /// <returns></returns>
+    public TacticsForce GetTacForceDataFromForceData(Force force, TacticsState state)
+    {
+        var tacList = new List<TacticsForce>();
+
+        switch (state)
+        {
+            case TacticsState.None:
+                break;
+            case TacticsState.Player:
+                tacList = PlayerTacticsForceList;
+                break;
+            case TacticsState.Enemy:
+                tacList = EnemyTacticsForceList;
+                break;
+        }
+
+        foreach (var tac in tacList)
+        {
+            if (tac.ThisForceData == force) //もし一致する軍団が有れば
+            {
+                return tac;                 //それを返す
+            }
+        }
+
+        return null;
     }
 }

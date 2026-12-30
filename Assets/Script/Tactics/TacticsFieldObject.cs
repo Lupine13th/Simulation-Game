@@ -85,8 +85,9 @@ public class TacticsFieldObject : MonoBehaviour
     /// <summary>
     /// ç\ë¢ï®îjâÛ
     /// </summary>
-    public void DestroyObject()
+    public virtual void DestroyObject()
     {
+        WorldUIManager.Instance.TacObjectUIDict.Remove(this);
         TacticsFieldManager.Instance.TacticsObjectList.Remove(this);
         Destroy(this.gameObject);
     }

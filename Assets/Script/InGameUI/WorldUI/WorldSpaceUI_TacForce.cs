@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.UI;
 
 public class WorldSpaceUI_TacForce : MonoBehaviour
@@ -48,15 +47,48 @@ public class WorldSpaceUI_TacForce : MonoBehaviour
     [SerializeField] private Animator m_DamagedTextAnimator;
     [Header("ダメージ量のテキスト")]
     [SerializeField] private TextMeshProUGUI m_DamagedText;
+    [Header("撃破時のアニメーション")]
+    [SerializeField] private GIFPlayer m_DefeatAnimObj;
 
     /// <summary>
     /// このUIがどの軍団を表すか
     /// </summary>
     public TacticsForce TacForceData {  get; private set; }
 
+    private float m_DeathCount = 0;
+
     private const float kGageWidth = 95;
+    private const float kDeathCount = 1.5f;
 
     public CustomButton ClickableRect => m_ClickableRect;
+
+    private void Update()
+    {
+        if (TacForceData.IsDead)
+        {
+            m_DeathCount += Time.deltaTime;
+
+            if (kDeathCount < m_DeathCount)
+            {
+                if (TacticsBattleManager.Instance.PlayerTacticsForceList.Contains(TacForceData))
+                {
+                    TacticsBattleManager.Instance.PlayerTacticsForceList.Remove(TacForceData);  //軍団オブジェクトをリストから破棄
+                    Destroy(TacticsBattleManager.Instance.TacForceUIDict[TacForceData].gameObject); //UIオブジェクトを破壊
+                    TacticsBattleManager.Instance.TacForceUIDict.Remove(TacForceData);          //UIも破棄
+                }
+                else if (TacticsBattleManager.Instance.EnemyTacticsForceList.Contains(TacForceData))
+                {
+                    TacticsBattleManager.Instance.EnemyTacticsForceList.Remove(TacForceData);
+                }
+
+                Destroy(TacForceData.gameObject);
+                Destroy(gameObject);
+                WorldUIManager.Instance.TacForceUIDict.Remove(TacForceData);
+
+                TacticsBattleManager.Instance.AddDefeatForceCount(TacForceData.TacState);
+            }
+        }
+    }
 
     /// <summary>
     /// UIにデータを転送
@@ -80,8 +112,8 @@ public class WorldSpaceUI_TacForce : MonoBehaviour
 
         UpdateUI();
 
-        m_ClickableRect.onHover.AddListener(() => OpenLargeUI());
-        m_ClickableRect.onHoverExit.AddListener(() => CloseLargeUI());
+        m_ClickableRect.onHover.AddListener(() => OpenLargeUI());       //ポイント時、UIを展開
+        m_ClickableRect.onHoverExit.AddListener(() => CloseLargeUI());  //離れた時、UIを収縮
     }
 
     public void UpdateUI()
@@ -182,10 +214,22 @@ public class WorldSpaceUI_TacForce : MonoBehaviour
         m_SelectingImage.SetActive(on);
     }
 
+    /// <summary>
+    /// ダメージテキスト再生
+    /// </summary>
+    /// <param name="damage"></param>
     public void InstantiateDamageText(int damage)
     {
         m_DamagedText.SetText(damage.ToString());
         //m_DamagedText.gameObject.SetActive(true);
         m_DamagedTextAnimator.Play("DamageText",0 , 0.0f);
+    }
+
+    /// <summary>
+    /// 撃破アニメーション再生
+    /// </summary>
+    public void SetActiveDefeatAnim()
+    {
+        m_DefeatAnimObj.PlayGif();
     }
 }

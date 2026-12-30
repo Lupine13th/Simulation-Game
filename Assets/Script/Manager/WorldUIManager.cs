@@ -295,6 +295,11 @@ public class WorldUIManager : SingletonManager<WorldUIManager>
 
             for (int i = 0; i < garbageList.Count; i++)
             {
+                if (garbageList[i] is WorldSpaceUI_TacObject objui)
+                {
+                    TacObjectUIDict.Remove(objui.ObjectData);
+                }
+
                 Destroy(garbageList[i].gameObject); //ƒSƒ~” ‚Ì’†‚ðˆ—  
                 Destroy(garbageList[i]);            //ƒSƒ~” ‚Ì’†‚ðˆ—
             }

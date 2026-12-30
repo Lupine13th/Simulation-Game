@@ -39,4 +39,10 @@ public class SupplyBase : TacticsFieldObject
             Damaged(healValue);
         }
     }
+
+    public override void DestroyObject()
+    {
+        TacticsBattleManager.Instance.AddBrokenBaseCount(TacState);
+        base.DestroyObject();
+    }
 }

@@ -84,6 +84,11 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
     {
         foreach (var force in TacticsBattleManager.Instance.PlayerTacticsForceList)
         {
+            if (force.IsDead)
+            {
+                continue;
+            }
+
             force.Battle();
             force.Break();
             if (force.CurrentDamageRect == null && force.HasCanon && force.CurrentTouchingForceList.Count == 0) //‰“ŠuUŒ‚‰Â”\‚È‚ç‚Î
@@ -95,6 +100,11 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
 
         foreach (var force in TacticsBattleManager.Instance.EnemyTacticsForceList)
         {
+            if (force.IsDead)
+            {
+                continue;
+            }
+
             force.Battle();
             force.Break();
             if (force.CurrentDamageRect == null && force.HasCanon && force.CurrentTouchingForceList.Count == 0) //‰“ŠuUŒ‚‰Â”\‚È‚ç‚Î
@@ -117,6 +127,11 @@ public class TacticsFieldManager : SingletonManager<TacticsFieldManager>
     {
         foreach (var force in TacticsBattleManager.Instance.EnemyTacticsForceList)  //“GŒR’c‚¾‚¯AIvl‚ğ‰ñ‚·
         {
+            if (force.IsDead)
+            {
+                continue;
+            }
+
             force.AIThinking();
         }
     }

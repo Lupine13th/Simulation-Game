@@ -70,13 +70,17 @@
     <Compile Include="Assets\Script\Tactics\DamageRect.cs" />
     <Compile Include="Assets\Script\InGameUI\InventryUI.cs" />
     <Compile Include="Assets\Script\Manager\AudioManager.cs" />
+    <Compile Include="Assets\Script\Tactics\TacticsBattleResult.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\NotificationUI.cs" />
     <Compile Include="Assets\Script\InGameUI\Popup\Popup.cs" />
     <Compile Include="Assets\Script\InGameUI\TacticalMenuBase.cs" />
     <Compile Include="Assets\Script\InGameUI\Notification\TakeAttackNotificationUI.cs" />
     <Compile Include="Assets\UniGif\UniGifConst.cs" />
     <Compile Include="Assets\Script\InGameUI\LoadingCanvas.cs" />
+    <Compile Include="Assets\Script\Tactics\TacForceUI.cs" />
     <Compile Include="Assets\Script\State\Province.cs" />
+    <Compile Include="Assets\Script\Tactics\ResultForceUI.cs" />
+    <Compile Include="Assets\Script\InGameUI\GIFPlayer.cs" />
     <Compile Include="Assets\Script\InGameUI\TacticalMenu\TacticalMenu.cs" />
     <Compile Include="Assets\Script\InGameUI\BattleInfomationWindow\BattleInfomationWindow.cs" />
     <Compile Include="Assets\Script\InGameUI\DiplomacyMenu.cs" />
